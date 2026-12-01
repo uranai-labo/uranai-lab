@@ -6,7 +6,14 @@
     <atom:link href="https://uranai-labo.github.io/uranai-lab/feed.xml" rel="self" type="application/rss+xml"/>
     <description>スロット占い・パチンコ占い、ボーダー計算機、機種カタログ、カレンダー式の収支ノートの更新情報です。</description>
     <language>ja</language>
-    <lastBuildDate>Wed, 21 Oct 2026 09:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 15:00:00 +0900</lastBuildDate>
+    <item>
+      <title>機種データを更新しました（2026年12月1日取得）</title>
+      <link>https://uranai-labo.github.io/uranai-lab/m/</link>
+      <guid isPermaLink="false">data-update-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 15:00:00 +0900</pubDate>
+      <description>新台を含む1,979機種の設置店舗数・ボーダー・口コミ評価を、DMMぱちタウンの掲載値で取り直しました。</description>
+    </item>
     <item>
       <title>スロット占い【無料】今日の運勢とおすすめ機種</title>
       <link>https://uranai-labo.github.io/uranai-lab/slot-uranai.html</link>
@@ -36,7 +43,7 @@
       <description>収支管理で最低限つけたい項目、見るべき数字（月の収支・回収率・期待値との差）、続けるコツ、予算の決め方を解説します。登録不要の収支ノートつき。</description>
     </item>
     <item>
-      <title>機種カタログ：いまホールにある約1,900機種のボーダー・設置店舗数・口コミ</title>
+      <title>機種カタログ：いまホールにある約2,000機種のボーダー・設置店舗数・口コミ</title>
       <link>https://uranai-labo.github.io/uranai-lab/m/</link>
       <guid isPermaLink="true">https://uranai-labo.github.io/uranai-lab/m/</guid>
       <pubDate>Mon, 19 Oct 2026 12:00:00 +0900</pubDate>

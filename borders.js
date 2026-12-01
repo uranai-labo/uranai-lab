@@ -1,9 +1,9 @@
 /* パチンコのボーダー（1,000円あたりの回転数の目安）。データは DMMぱちタウン（https://p-town.dmm.com/）の
    各機種「ボーダー情報」ページ（/machines/{id}/border）に掲載されている貸玉料金4円の値を、そのまま転記したもの。
-   取得日: 2026-10-19 ／ 自前で計算・推測した値は含まない。
+   取得日: 2026-12-01 ／ 自前で計算・推測した値は含まない。
    b: [等価(4.0円/25個), 3.5円/28個, 3.3円/30個, 3.0円/33個, 2.5円/40個] ＝ 1,000円（250玉）あたりの回転数。
    sapo: DMMの算出条件「電サポ中の出玉増減」（-5% など）。通常時2000回転（10時間）から算出、コンプリート機能は考慮せず。 */
-const BORDERS_AS_OF = "2026-10-19";
+const BORDERS_AS_OF = "2026-12-01";
 const BORDERS_SOURCE_URL = "https://p-town.dmm.com/machine_borders";
 const BORDER_EXCHANGES = [
   { key: "eq", label: "等価（4円・25個）" },
@@ -353,12 +353,6 @@ const BORDER_DATA = [
   { id: 3434, name: "P DD北斗の拳 〜主役はジャギ!!〜", label: "設定6", kana: "でぃーでぃーほくとのけんしゅやくはじゃぎ", cat: "middle", sapo: "-10%", b: [16.0, null, null, null, null], rank: false },
   { id: 3437, name: "PハイスクールD×D ZD", label: "", kana: "はいすくーるでぃーでぃーぜっとでぃー", cat: "middle", sapo: "-10%", b: [23.1, null, null, null, null], rank: true },
   { id: 3438, name: "PハイスクールD×D MX", label: "", kana: "はいすくーるでぃーでぃーえむえっくす", cat: "lightmiddle", sapo: "-10%", b: [23.3, null, null, null, null], rank: true },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定1", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [28.3, null, null, null, null], rank: false },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定2", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [24.9, null, null, null, null], rank: false },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定3", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [23.3, null, null, null, null], rank: false },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定4", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [22.6, null, null, null, null], rank: false },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定5", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [20.9, null, null, null, null], rank: false },
-  { id: 3439, name: "PハイスクールD×D MA", label: "設定6", kana: "はいすくーるでぃーでぃーえむえー", cat: "lightmiddle", sapo: "-10%", b: [19.0, null, null, null, null], rank: false },
   { id: 3440, name: "Pうる星やつら～ラムのLoveSong～", label: "", kana: "うるせいやつららむのらぶそんぐ", cat: "lightmiddle", sapo: "-10%", b: [22.0, null, null, null, null], rank: true },
   { id: 3444, name: "P咲-Saki-阿知賀編 役満GOLDバージョン", label: "設定1", kana: "さきあちがへんやくまんごーるどばーじょん", cat: "middle", sapo: "-10%", b: [22.5, null, null, null, null], rank: false },
   { id: 3444, name: "P咲-Saki-阿知賀編 役満GOLDバージョン", label: "設定2", kana: "さきあちがへんやくまんごーるどばーじょん", cat: "middle", sapo: "-10%", b: [21.4, null, null, null, null], rank: false },
@@ -535,6 +529,12 @@ const BORDER_DATA = [
   { id: 3519, name: "ぱちんこ ウルトラセブン2 Light Version", label: "設定6", kana: "うるとらせぶんつーらいとばーじょん", cat: "amadegi", sapo: "-10%", b: [14.1, null, null, null, null], rank: false },
   { id: 3520, name: "Pツインループ花満開", label: "", kana: "ついんるーぷはなまんかい", cat: "middle", sapo: "", note: "高確ベース90%、通常時10万回転から算出", b: [22.3, null, null, null, null], rank: true },
   { id: 3521, name: "戦国パチンコ P義風堂々!! ～兼続と慶次～2 M3-X", label: "", kana: "ぎふうどうどうかねつぐとけいじつー", cat: "lightmiddle", sapo: "-10%", b: [20.7, null, null, null, null], rank: true },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定1", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [26.5, null, null, null, null], rank: false },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定2", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [25.2, null, null, null, null], rank: false },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定3", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [23.0, null, null, null, null], rank: false },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定4", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [20.5, null, null, null, null], rank: false },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定5", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [19.2, null, null, null, null], rank: false },
+  { id: 3524, name: "Pヱヴァンゲリヲン13ごらくモデル", label: "設定6", kana: "えヴぁんげりをんさーてぃーんごらくもでる", cat: "amadegi", sapo: "-10%", b: [18.5, null, null, null, null], rank: false },
   { id: 3525, name: "ヱヴァンゲリヲン13 プレミアムモデル", label: "設定1", kana: "えゔぁんげりをんさーてぃーんぷれみあむもでる", cat: "amadegi", sapo: "-10%", b: [25.4, null, null, null, null], rank: false },
   { id: 3525, name: "ヱヴァンゲリヲン13 プレミアムモデル", label: "設定2", kana: "えゔぁんげりをんさーてぃーんぷれみあむもでる", cat: "amadegi", sapo: "-10%", b: [22.8, null, null, null, null], rank: false },
   { id: 3525, name: "ヱヴァンゲリヲン13 プレミアムモデル", label: "設定3", kana: "えゔぁんげりをんさーてぃーんぷれみあむもでる", cat: "amadegi", sapo: "-10%", b: [21.3, null, null, null, null], rank: false },
@@ -832,6 +832,7 @@ const BORDER_DATA = [
   { id: 3790, name: "デジハネPA交響詩篇エウレカセブン HIｰEVOLUTION ZERO", label: "", kana: "こうきょうしへんえうれかせぶん はいえぼりゅーしょん ぜろ", cat: "amadegi", sapo: "なし", b: [19.5, 20.4, 21.0, 21.8, 23.4], rank: true },
   { id: 3791, name: "P真シャカRUSH", label: "", kana: "しんしゃからっしゅ", cat: "lightmiddle", sapo: "なし", b: [19.5, 20.5, 21.0, 21.9, 23.6], rank: true },
   { id: 3793, name: "Pパイレーツオブダイナマイトキング", label: "", kana: "ぱいれーつおぶだいなまいときんぐ", cat: "other", sapo: "なし", odd: true, b: [5.90, 6.20, 6.35, 6.55, 7.05], rank: false },
+  { id: 3794, name: "Pワイルドロデオ6750だぜぇ", label: "", kana: "わいるどろでお6750だぜぇ", cat: "other", sapo: "なし", b: [11.1, 11.7, 12.0, 12.6, 13.7], rank: false },
   { id: 3795, name: "ぱちんこ 冬のソナタ FOREVER", label: "", kana: "ふゆのそなた ふぉーえばー", cat: "middle", sapo: "なし", b: [19.1, 20.2, 20.8, 21.8, 23.7], rank: true },
   { id: 3796, name: "Pコードギアス 反逆のルルーシュ", label: "", kana: "こーどぎあす はんぎゃくのるるーしゅ", cat: "middle", sapo: "", note: "電サポ中の出玉増減-10％、通常時2000回転（10時間）から算出", b: [18.4, 19.4, 20.0, 20.9, 22.8], rank: true },
   { id: 3797, name: "PA花の慶次〜蓮", label: "", kana: "はなのけいじ れん", cat: "amadegi", sapo: "なし", b: [18.5, 19.3, 19.8, 20.6, 22.1], rank: true },
@@ -1087,6 +1088,7 @@ const BORDER_DATA = [
   { id: 4207, name: "P牙狼MUSEUM", label: "設定2", kana: "がろみゅーじあむ", cat: "middle", sapo: "", note: "電サポ中の出玉増減-10％、通常時2000回転（10時間）から算出", b: [40.5, 42.5, 43.7, 45.5, 49.3], rank: false },
   { id: 4207, name: "P牙狼MUSEUM", label: "設定6", kana: "がろみゅーじあむ", cat: "middle", sapo: "", note: "電サポ中の出玉増減-10％、通常時2000回転（10時間）から算出", b: [31.0, 32.5, 33.4, 34.7, 37.5], rank: false },
   { id: 4208, name: "P銭形平次3 DENKOUSEKKA 平次Ver.", label: "", kana: "ぜにがたへいじ3 でんこうせっか へいじばーじょん", cat: "middle", sapo: "なし", b: [18.6, 19.6, 20.2, 21.1, 23.1], rank: true },
+  { id: 4213, name: "Pシンデレラブレイド", label: "", kana: "", cat: "lightmiddle", sapo: "なし", b: [17.6, 18.3, 18.8, 19.4, 20.8], rank: true },
   { id: 4214, name: "P犬夜叉2", label: "", kana: "いぬやしゃ2", cat: "middle", sapo: "なし", b: [19.1, 20.0, 20.6, 21.4, 23.1], rank: true },
   { id: 4216, name: "Pひぐらしのなく頃に〜蕾〜", label: "", kana: "ひぐらしのなくころに つぼみ", cat: "lightmiddle", sapo: "なし", b: [17.3, 18.1, 18.6, 19.4, 20.9], rank: true },
   { id: 4218, name: "P野生の王国 GO 199ver.", label: "", kana: "やせいのおうこく ごー 199ばーじょん", cat: "lightmiddle", sapo: "-10%", b: [18.8, 19.8, 20.4, 21.2, 22.9], rank: true },
@@ -1303,7 +1305,6 @@ const BORDER_DATA = [
   { id: 4564, name: "ぱちんこ水戸黄門 超極上 らいとばーじょん", label: "", kana: "みとこうもん ちょうごくじょう らいとばーじょん", cat: "amadegi", sapo: "なし", b: [16.6, 17.3, 17.8, 18.5, 19.9], rank: true },
   { id: 4567, name: "e北斗の拳10", label: "", kana: "ほくとのけん", cat: "middle", sapo: "-5%", b: [17.1, 18.0, 18.5, 19.3, 20.9], rank: true },
   { id: 4568, name: "P頭文字D 2nd", label: "", kana: "いにしゃるでぃー せかんど", cat: "middle", sapo: "-5%", b: [17.5, 18.3, 18.9, 19.6, 21.3], rank: true },
-  { id: 4569, name: "P保4のガチャバスター", label: "", kana: "", cat: "middle", sapo: "なし", b: [46.0, null, null, null, null], rank: true },
   { id: 4570, name: "P ToLOVEるダークネス", label: "", kana: "とらぶるだーくねす", cat: "middle", sapo: "-5%", b: [17.2, 18.1, 18.7, 19.5, 21.3], rank: true },
   { id: 4573, name: "P ドリームクルーン ULTIMATE", label: "", kana: "", cat: "other", sapo: "なし", b: [9.8, 10.4, 10.7, 11.2, 12.3], rank: false },
   { id: 4574, name: "Pギルティクラウン2 プレミアムライブチケット", label: "", kana: "ぎるてぃくらうん2 ぷれみあむらいぶちけっと", cat: "lightmiddle", sapo: "なし", b: [17.7, 18.5, 19.0, 19.8, 21.3], rank: true },
@@ -1546,13 +1547,13 @@ const BORDER_DATA = [
   { id: 4944, name: "P黄門ちゃま寿限無 LLサイズ 259ver.", label: "", kana: "こうもんちゃまじゅげむえるえるさいず 259ばーじょん", cat: "middle", sapo: "-5%", b: [31.1, 32.8, 33.8, 35.2, 38.3], rank: true },
   { id: 4945, name: "P黄門ちゃま寿限無 99ver.", label: "", kana: "こうもんちゃまじゅげむ 99ばーじょん", cat: "amadegi", sapo: "-5%", b: [16.4, 17.2, 17.6, 18.3, 19.7], rank: true },
   { id: 4946, name: "eフィーバーダンベル何キロ持てる？2", label: "", kana: "だんべるなんきろもてる2", cat: "lightmiddle", sapo: "-5%", b: [17.4, 18.2, 18.7, 19.5, 21.0], rank: true },
-  { id: 4947, name: "e異世界でチート能力を手にした俺は現実世界をも無双する 〜レベルアップは人生を変えた〜", label: "", kana: "", cat: "lightmiddle", sapo: "-5%", b: [27.1, 28.4, 29.2, 30.4, 32.9], rank: true },
+  { id: 4947, name: "e異世界でチート能力を手にした俺は現実世界をも無双する 〜レベルアップは人生を変えた〜", label: "", kana: "いせかいでちーとのうりょくをてにしたおれはげんじつせかいをもむそうする れべるあっぷはじんせいをかえた", cat: "lightmiddle", sapo: "-5%", b: [27.1, 28.4, 29.2, 30.4, 32.9], rank: true },
   { id: 4948, name: "P閃乱カグラ189大入りver.", label: "", kana: "せんらんかぐら189おおいりばーじょん", cat: "lightmiddle", sapo: "-5%", b: [29.4, 30.9, 31.8, 33.0, 35.8], rank: true },
   { id: 4949, name: "e ULTRAMAN 4500 超ライト", label: "", kana: "うるとらまん 4500 ちょうらいと", cat: "amadegi", sapo: "-5%", b: [16.2, 16.9, 17.4, 18.1, 19.5], rank: true },
   { id: 4951, name: "PA乗物娘 WITH CYBER JAPAN DANCERS 2nd season 77…", label: "", kana: "のりものむすめ うぃず さいばーじゃぱんだんさーず せかんど しーずん 77ばーじょん", cat: "amadegi", sapo: "-5%", b: [16.4, 17.2, 17.6, 18.3, 19.6], rank: true },
   { id: 4952, name: "P 俺の妹がこんなに可愛いわけがない。攻略!!スキップ159ver.", label: "", kana: "おれのいもうとがこんなにかわいいわけがない こうりゃく すきっぷ159ばーじょん", cat: "lightmiddle", sapo: "-5%", b: [17.6, 18.4, 18.9, 19.6, 21.1], rank: true },
   { id: 4953, name: "P冴えない彼女の育てかた 99ver.", label: "", kana: "さえないひろいんのそだてかた 99ばーじょん", cat: "amadegi", sapo: "-5%", b: [17.6, 18.4, 18.9, 19.6, 21.1], rank: true },
-  { id: 4954, name: "eアクダマドライブ", label: "", kana: "", cat: "middle", sapo: "-5%", b: [17.6, 18.5, 19.1, 20.0, 21.8], rank: true },
+  { id: 4954, name: "eアクダマドライブ", label: "", kana: "あくだまどらいぶ", cat: "middle", sapo: "-5%", b: [17.6, 18.5, 19.1, 20.0, 21.8], rank: true },
   { id: 4955, name: "P戦国乙女7 終焉の関ヶ原 99ver.", label: "", kana: "せんごくおとめ7 しゅうえんのせきがはら 99ばーじょん", cat: "amadegi", sapo: "-5%", b: [17.0, 17.8, 18.3, 19.0, 20.4], rank: true },
   { id: 4957, name: "P痛いのは嫌なので防御力に極振りしたいと思います。 極振り129ver", label: "", kana: "いたいのはいやなのでぼうぎょりょくにきょくふりしたいとおもいます きょくふり129ばーじょん", cat: "lightmiddle", sapo: "-5%", b: [17.1, 17.9, 18.4, 19.1, 20.6], rank: true },
   { id: 4958, name: "eフィーバーキン肉マン", label: "", kana: "きんにくまん", cat: "highspec", sapo: "-5%", b: [16.6, 17.6, 18.1, 19.0, 20.7], rank: true },
@@ -1561,7 +1562,7 @@ const BORDER_DATA = [
   { id: 4960, name: "PA乗物娘 WITH CYBER JAPAN DANCERS 2nd season 59…", label: "設定1", kana: "のりものむすめ うぃず さいばーじゃぱんだんさーず せかんど しーずん 59ばーじょん", cat: "amadegi", sapo: "なし", b: [18.0, 18.7, 19.2, 19.9, 21.4], rank: false },
   { id: 4960, name: "PA乗物娘 WITH CYBER JAPAN DANCERS 2nd season 59…", label: "設定6", kana: "のりものむすめ うぃず さいばーじゃぱんだんさーず せかんど しーずん 59ばーじょん", cat: "amadegi", sapo: "なし", b: [14.8, 15.5, 15.9, 16.4, 17.6], rank: false },
   { id: 4962, name: "eラグナドール 妖しき皇帝と終焉の夜叉姫", label: "", kana: "", cat: "lightmiddle", sapo: "-5%", b: [16.5, 17.4, 17.9, 18.7, 20.5], rank: true },
-  { id: 4963, name: "e 終末のワルキューレ", label: "", kana: "", cat: "lightmiddle", sapo: "-5%", b: [17.0, 17.9, 18.4, 19.2, 20.8], rank: true },
+  { id: 4963, name: "e 終末のワルキューレ", label: "", kana: "しゅうまつのわるきゅーれ", cat: "lightmiddle", sapo: "-5%", b: [17.0, 17.9, 18.4, 19.2, 20.8], rank: true },
   { id: 4966, name: "e 魔法少女まどか☆マギカ3 時間遡行〜始まりの願い〜", label: "", kana: "まほうしょうじょまどか まぎか3 じかんそこう はじまりのねがい", cat: "middle", sapo: "-5%", b: [20.2, 21.3, 22.0, 23.0, 25.1], rank: true },
   { id: 4967, name: "P攻殻機動隊SAC_2045 LT99ver.", label: "", kana: "こうかくきどうたい SAC 2045 らっきーとりがー99ばーじょん", cat: "amadegi", sapo: "-5%", b: [16.8, 17.6, 18.1, 18.8, 20.2], rank: true },
   { id: 4968, name: "e牙狼11〜冴島大河〜魔戒BURST Ver.", label: "", kana: "がろ11 さえじまたいが まかいばーすとばーじょん", cat: "highspec", sapo: "-5%", b: [29.9, 31.6, 32.6, 34.1, 37.3], rank: true },
@@ -1598,7 +1599,7 @@ const BORDER_DATA = [
   { id: 5008, name: "e ライザのアトリエ 〜常闇の女王と秘密の隠れ家〜", label: "", kana: "", cat: "lightmiddle", sapo: "-5%", b: [19.3, 20.3, 20.9, 21.8, 23.7], rank: true },
   { id: 5011, name: "ぱちんこ 必殺仕事人Ⅵ", label: "", kana: "ひっさつしごとにん6", cat: "middle", sapo: "-5%", b: [16.8, 17.7, 18.3, 19.1, 20.9], rank: true },
   { id: 5012, name: "P入るんスタート×織田信奈の野望", label: "", kana: "はいるんすたーと おだのぶなのやぼう", cat: "lightmiddle", sapo: "-5%", b: [36.6, 38.5, 39.7, 41.4, 44.9], rank: true },
-  { id: 5013, name: "eフィーバー デッドマウント・デスプレイ 魂神9000", label: "", kana: "", cat: "highspec", sapo: "-5%", b: [17.5, 18.4, 19.0, 19.9, 21.8], rank: true },
+  { id: 5013, name: "eフィーバー デッドマウント・デスプレイ 魂神9000", label: "", kana: "でっどまうんと ですぷれい こんしん9000", cat: "highspec", sapo: "-5%", b: [17.5, 18.4, 19.0, 19.9, 21.8], rank: true },
   { id: 5014, name: "P 犬夜叉3.0 大入り 甘SPEC", label: "設定1", kana: "いぬやしゃ3 0 おおいり あますぺっく", cat: "lightmiddle", sapo: "なし", b: [29.7, 31.1, 32.0, 33.2, 35.8], rank: false },
   { id: 5014, name: "P 犬夜叉3.0 大入り 甘SPEC", label: "設定6", kana: "いぬやしゃ3 0 おおいり あますぺっく", cat: "lightmiddle", sapo: "なし", b: [26.3, 27.5, 28.3, 29.4, 31.7], rank: false },
   { id: 5017, name: "e魔法少女リリカルなのは", label: "", kana: "まほうしょうじょりりかるなのは", cat: "middle", sapo: "-5%", b: [17.7, 18.7, 19.3, 20.2, 22.1], rank: true },
@@ -1639,12 +1640,26 @@ const BORDER_DATA = [
   { id: 5075, name: "e アサルトリリィ", label: "", kana: "", cat: "lightmiddle", sapo: "-5%", b: [17.5, 18.3, 18.9, 19.6, 21.2], rank: true },
   { id: 5076, name: "eシン・ウルトラマン 79ver.", label: "", kana: "しん うるとらまん 79ばーじょん", cat: "amadegi", sapo: "なし", b: [18.1, 18.9, 19.4, 20.1, 21.6], rank: true },
   { id: 5077, name: "e魔女と野獣", label: "", kana: "", cat: "highspec", sapo: "-5%", b: [27.9, 29.4, 30.4, 31.8, 34.7], rank: true },
+  { id: 5078, name: "eノーゲーム・ノーライフ 119Ver.", label: "", kana: "のーげーむ のーらいふ 119ばーじょん", cat: "lightmiddle", sapo: "なし", b: [18.1, 19.0, 19.5, 20.2, 21.8], rank: true },
   { id: 5080, name: "eタクトオーパス デスティニー", label: "", kana: "", cat: "highspec", sapo: "-5%", b: [41.4, 43.7, 45.1, 47.2, 51.6], rank: true },
+  { id: 5081, name: "eフィーバー妖怪ウォッチ", label: "", kana: "", cat: "middle", sapo: "-5%", b: [17.4, 18.4, 19.0, 19.8, 21.6], rank: true },
+  { id: 5082, name: "eグランベルム", label: "", kana: "ぐらんべるむ", cat: "middle", sapo: "-5%", b: [16.8, 17.7, 18.3, 19.1, 20.9], rank: true },
   { id: 5083, name: "e範馬刃牙 129ver.", label: "", kana: "はんまばき 129ばーじょん", cat: "lightmiddle", sapo: "なし", b: [16.4, 17.1, 17.6, 18.3, 19.7], rank: true },
   { id: 5084, name: "P中森明菜・歌姫伝説～FORFANS～", label: "", kana: "なかもりあきな うたひめでんせつ ふぉーふぁんず", cat: "middle", sapo: "-5%", b: [29.9, 31.5, 32.5, 34.0, 37.1], rank: true },
   { id: 5085, name: "e中森明菜・歌姫伝説～FORFANS～", label: "", kana: "なかもりあきな うたひめでんせつ ふぉーふぁんず", cat: "middle", sapo: "-5%", b: [29.9, 31.5, 32.5, 34.0, 37.1], rank: true },
+  { id: 5087, name: "e 獣王 獅子の一撃", label: "", kana: "じゅうおう ししのいちげき", cat: "middle", sapo: "-5%", b: [26.7, 28.2, 29.1, 30.4, 33.2], rank: true },
+  { id: 5091, name: "P 新世紀エヴァンゲリオン -319 RED-", label: "", kana: "しんせいきえゔぁんげりおん 319 れっど", cat: "middle", sapo: "-5%", b: [17.0, 17.9, 18.5, 19.3, 21.0], rank: true },
   { id: 5092, name: "デカスタeGODZILLA7 超震撼ver.", label: "", kana: "ごじら7 ちょうしんかんばーじょん", cat: "other", sapo: "-5%", b: [26.3, 27.6, 28.5, 29.6, 32.2], rank: false },
   { id: 5093, name: "SMART-PACHINKO GANTZ", label: "", kana: "すまーとぱちんこ がんつ", cat: "middle", sapo: "なし", b: [18.0, 18.9, 19.5, 20.4, 22.3], rank: true },
-  { id: 5094, name: "e Re:ゼロから始める異世界生活 鬼がかり2", label: "", kana: "り ぜろからはじめるいせかいせいかつ おにがかり2", cat: "highspec", sapo: "-5%", b: [16.3, 17.2, 17.7, 18.6, 20.3], rank: true }
+  { id: 5094, name: "e Re:ゼロから始める異世界生活 鬼がかり2", label: "", kana: "り ぜろからはじめるいせかいせいかつ おにがかり2", cat: "highspec", sapo: "-5%", b: [16.3, 17.2, 17.7, 18.6, 20.3], rank: true },
+  { id: 5102, name: "eとある魔術の禁書目録3", label: "", kana: "とあるまじゅつのいんでっくす3", cat: "middle", sapo: "-5%", b: [17.3, 18.3, 18.9, 19.7, 21.6], rank: true },
+  { id: 5105, name: "eグランベルム 249ver.", label: "", kana: "ぐらんべるむ 249ばーじょん", cat: "lightmiddle", sapo: "-5%", b: [17.3, 18.2, 18.7, 19.5, 21.2], rank: true },
+  { id: 5106, name: "eプリンセス・プリンシパル", label: "", kana: "", cat: "middle", sapo: "なし", b: [16.6, 17.5, 18.1, 18.9, 20.6], rank: true },
+  { id: 5110, name: "桃太郎電鉄 〜ぱちんこも定番！〜LTver.", label: "設定1", kana: "ももたろうでんてつ ぱちんこもていばん らっきーとりがーばーじょん", cat: "lightmiddle", sapo: "-5%", b: [18.3, 19.2, 19.7, 20.5, 22.1], rank: false },
+  { id: 5110, name: "桃太郎電鉄 〜ぱちんこも定番！〜LTver.", label: "設定6", kana: "ももたろうでんてつ ぱちんこもていばん らっきーとりがーばーじょん", cat: "lightmiddle", sapo: "-5%", b: [16.0, 16.8, 17.2, 17.9, 19.3], rank: false },
+  { id: 5112, name: "桃太郎電鉄 〜ぱちんこも定番！〜", label: "設定1", kana: "ももたろうでんてつ ぱちんこもていばん", cat: "amadegi", sapo: "-5%", b: [18.6, 19.4, 19.9, 20.7, 22.2], rank: false },
+  { id: 5112, name: "桃太郎電鉄 〜ぱちんこも定番！〜", label: "設定6", kana: "ももたろうでんてつ ぱちんこもていばん", cat: "amadegi", sapo: "-5%", b: [16.2, 17.0, 17.4, 18.1, 19.4], rank: false },
+  { id: 5122, name: "e 仮面ライダーBLACK デカヘソ Light Version", label: "", kana: "かめんらいだーぶらっく でかへそ らいとばーじょん", cat: "lightmiddle", sapo: "-5%", b: [28.5, 29.9, 30.7, 31.9, 34.4], rank: true },
+  { id: 5123, name: "eワンパンマン2～正義執行 99ver.", label: "", kana: "わんぱんまん2 せいぎしっこう 99ばーじょん", cat: "amadegi", sapo: "-5%", b: [30.3, 31.7, 32.6, 33.8, 36.4], rank: true }
 ];
-const BORDER_NO_DATA = ["CRオーメンFPWZ", "CRフィーバータイガーマスク2 ライトミドルタイプ", "ぱちんこCR神獣王デジハネver.", "CRドラセグ 99VER.", "CRA楽園むすめN-K", "CR綱取物語～咲かせろ!大金星の花ッ!～M9AY", "CR花満開 極上 FB", "CR美夏美華L2-K", "CR火曜サスペンス劇場MTZ", "CRスーパーマン・リターンズ～危機からの脱出～", "CRアントニオ猪木という名のパチンコ機～やれるのか、本当にお前～ 99.9ver.", "CRラストサムライ 1/76", "CR南国育ちinハワイ9AW", "CRA大わんわんパラダイスASB", "CRフィーバー創聖のアクエリオン3 甘デジタイプ", "CR花の慶次～漢L-V", "CRA大海物語2Withアグネス・ラムSAA", "CRリング～呪いの7日間～ FPW", "CRヱヴァンゲリヲン7 YRW", "CR遠山の金さん 89甘桜バージョン", "CRサイボーグ009～絆～N-T", "CRリング～呪いの7日間～ FPF", "CRA新海物語Withアグネス・ラムSAG", "CRAスーパー海物語IN沖縄2 SAHS", "CRAスーパー海物語IN地中海 SAF", "CRA大海物語スペシャルWithアグネス・ラム（2008年）", "CR大海物語2 MTE", "CRぱちんこAKB48", "CRAデラックス海物語withT-ARA", "CRぱちんこ冬のソナタ Final", "CR新清流物語YMB", "CRぱちんこ仮面ライダー MAX EDITION", "CR真・三國無双 SAA", "CRAプレミアム海物語～ぼのぼのが遊びに来たよ!～", "CRぱちんこ必殺仕事人 桜花乱舞", "CRコブラ～新たなる出発～L2‐TE", "CRヱヴァンゲリヲン8", "CR花の慶次～漢N2-V", "CRAすろんこFLOWER GP", "デジハネCRルーキーズ", "CRぱちんこ必殺仕事人 お祭りわっしょい", "CRわんわんパラダイスin沖縄", "CRAスーパー海物語IN沖縄3 ASB", "CRルパン三世～消されたルパン～ 299Ver.", "CR花の慶次SP～琉L2-K", "CRフィーバー機動戦士ガンダムY", "CRA新清流物語ASA", "CRゲゲゲの鬼太郎 墓場からの招待状 FPS", "CRA魔神英雄伝ワタル99VM", "CRダービースタリオンXX・Y", "ぱちんこCRバジリスク 399type", "ぱちんこCRモンスターハンター", "CR緋弾のアリア FPL", "CRぱちんこRio2 -Rainbow Road-9AW", "CRスーパー海物語IN沖縄3 桜ライト", "CR機動新撰組萌えよ剣3 2400MZ", "CRコブラTHEドラムL2-K", "CR超シャカRUSH A1", "CRコマコマ倶楽部@インターナショナル89VF", "パチンコCR化物語", "CR一騎当千SS2 WAB", "CR鉄拳LIGHT VERSION", "CR嬢王FPW", "CRぱちんこAKB48 バラの儀式", "CRフィーバー涼宮ハルヒの憂鬱Ｚ", "CRAルパン三世〜主役は銭形〜99.9VER.", "スーパーストリートファイターⅣ CR EDITION 99.9ver.", "ドキッ！丸ごと水着CR女だらけの水泳大会 アイドルだらけで困っちゃうング!!!99.9v…", "CRぱちんこキン肉マン 夢の超人タッグ編 Light Version", "CRモンキーターン 誰よりも速く！GL", "デジハネCRハクション大魔王", "CR吉宗3 越後屋らんどOPENの巻", "CR GOD AND DEATH 99VM", "CR地獄少女 弐FPL", "CRぱちんこAKB48 バラの儀式Sweet まゆゆVersion", "CRA大海物語3Withアグネス・ラム", "CRガメラ", "CR009 RE：CYBORG 99.9ver.", "CRフィーバースター・ウォーズ Battle of Darth Vader 1/49TY…", "CR大海物語BLACK LIGHT", "CRフィーバーマクロスフロンティア2", "CRA SUPER電役ナナシーDX 66VV", "CRフィーバー真花月Y", "CR甦りぱちんこ〜春夏秋冬〜MA", "CRキャッツ・アイ99.9ver.", "CRペルソナ4 the PACHINKO 99Ver.", "CRスーパー海物語IN JAPAN 319バージョン", "CRフィーバーアクエリオンEVOL Type245", "CRA牙狼金色になれ〜ザルバとの契約〜", "CRA甦りぱちんこ〜春夏秋冬〜GL", "デジハネCR北斗の拳6 慈母", "CRグレート・ザ・キング", "CRA海物語3R", "CRAルパン三世 I’m a Super hero不二子におまかせ", "CR絶狼RR-Y", "CR地獄少女 弐 きくりの地獄祭りFPA", "CRモンキーターン 神速の勝利者", "パチンコCRリアル鬼ごっこ 99ver.", "CRフィーバー機動戦士ガンダムLAST SHOOTING", "CRAキャプテン翼UU-Y", "CR緑ドン 花火DEボ〜ンジョルノ 1/99ver.", "CRビッグドリーム〜神撃99Ver.", "デジハネCRAガオガオキング2", "CRAスーパー海物語 IN JAPAN with 桃太郎電鉄", "CRAリング 呪い再びFPIZ", "CR遠山の金さん 二人の遠山桜", "CRフィーバーアクエリオンEVOL 99ver.", "CRスーパー海物語", "CRAガールズ&パンツァー99ver.", "CR牙狼闇を照らす者XX", "CR真・花の慶次N3-K", "パチンコCR美男ですね 77Ver.", "CRフィーバー機動戦士ガンダム-LAST SHOOTING-1/99.9type", "CRドラム黄門ちゃま またまたゴチでやんす！ 99.9ver.", "デジハネCRスーパーロボット大戦OG", "CRヤッターマン〜われら天才ドロンボー〜99バージョン", "PA SUPER電役ナナシーDXⅡ88GO", "ミリオンヴィーナス", "P炎のドラム魂GA", "P羽根モノ獣王GO2", "P GOGOピラミッド危機一発4500", "Pミリオンゴッド-一撃-", "PA SUPER電役ナナシーSPECIAL66 Ver2.0", "PHはねもの ハネ釈迦", "P 新世紀エヴァンゲリオン -319 RED-"];
+const BORDER_NO_DATA = ["CRオーメンFPWZ", "CRフィーバータイガーマスク2 ライトミドルタイプ", "ぱちんこCR神獣王デジハネver.", "CRドラセグ 99VER.", "CRA楽園むすめN-K", "CR綱取物語～咲かせろ!大金星の花ッ!～M9AY", "CR花満開 極上 FB", "CR美夏美華L2-K", "CR火曜サスペンス劇場MTZ", "CRスーパーマン・リターンズ～危機からの脱出～", "CRアントニオ猪木という名のパチンコ機～やれるのか、本当にお前～ 99.9ver.", "CRラストサムライ 1/76", "CR南国育ちinハワイ9AW", "CRA大わんわんパラダイスASB", "CRフィーバー創聖のアクエリオン3 甘デジタイプ", "CR花の慶次～漢L-V", "CRA大海物語2Withアグネス・ラムSAA", "CRリング～呪いの7日間～ FPW", "CRヱヴァンゲリヲン7 YRW", "CR遠山の金さん 89甘桜バージョン", "CRサイボーグ009～絆～N-T", "CRリング～呪いの7日間～ FPF", "CRA新海物語Withアグネス・ラムSAG", "CRAスーパー海物語IN沖縄2 SAHS", "CRAスーパー海物語IN地中海 SAF", "CRA大海物語スペシャルWithアグネス・ラム（2008年）", "CR大海物語2 MTE", "CRぱちんこAKB48", "CRAデラックス海物語withT-ARA", "CRぱちんこ冬のソナタ Final", "CR新清流物語YMB", "CRぱちんこ仮面ライダー MAX EDITION", "CR真・三國無双 SAA", "CRAプレミアム海物語～ぼのぼのが遊びに来たよ!～", "CRぱちんこ必殺仕事人 桜花乱舞", "CRコブラ～新たなる出発～L2‐TE", "CRヱヴァンゲリヲン8", "CR花の慶次～漢N2-V", "CRAすろんこFLOWER GP", "デジハネCRルーキーズ", "CRぱちんこ必殺仕事人 お祭りわっしょい", "CRわんわんパラダイスin沖縄", "CRAスーパー海物語IN沖縄3 ASB", "CRルパン三世～消されたルパン～ 299Ver.", "CR花の慶次SP～琉L2-K", "CRフィーバー機動戦士ガンダムY", "CRA新清流物語ASA", "CRゲゲゲの鬼太郎 墓場からの招待状 FPS", "CRA魔神英雄伝ワタル99VM", "CRダービースタリオンXX・Y", "ぱちんこCRバジリスク 399type", "ぱちんこCRモンスターハンター", "CR緋弾のアリア FPL", "CRぱちんこRio2 -Rainbow Road-9AW", "CRスーパー海物語IN沖縄3 桜ライト", "CR機動新撰組萌えよ剣3 2400MZ", "CRコブラTHEドラムL2-K", "CR超シャカRUSH A1", "CRコマコマ倶楽部@インターナショナル89VF", "パチンコCR化物語", "CR一騎当千SS2 WAB", "CR鉄拳LIGHT VERSION", "CR嬢王FPW", "CRぱちんこAKB48 バラの儀式", "CRフィーバー涼宮ハルヒの憂鬱Ｚ", "CRAルパン三世〜主役は銭形〜99.9VER.", "スーパーストリートファイターⅣ CR EDITION 99.9ver.", "ドキッ！丸ごと水着CR女だらけの水泳大会 アイドルだらけで困っちゃうング!!!99.9v…", "CRぱちんこキン肉マン 夢の超人タッグ編 Light Version", "CRモンキーターン 誰よりも速く！GL", "デジハネCRハクション大魔王", "CR GOD AND DEATH 99VM", "CR地獄少女 弐FPL", "CRぱちんこAKB48 バラの儀式Sweet まゆゆVersion", "CRA大海物語3Withアグネス・ラム", "CRガメラ", "CR009 RE：CYBORG 99.9ver.", "CRフィーバースター・ウォーズ Battle of Darth Vader 1/49TY…", "CR大海物語BLACK LIGHT", "CRフィーバーマクロスフロンティア2", "CRA SUPER電役ナナシーDX 66VV", "CRフィーバー真花月Y", "CR甦りぱちんこ〜春夏秋冬〜MA", "CRキャッツ・アイ99.9ver.", "CRペルソナ4 the PACHINKO 99Ver.", "CRスーパー海物語IN JAPAN 319バージョン", "CRフィーバーアクエリオンEVOL Type245", "CRA牙狼金色になれ〜ザルバとの契約〜", "CRA甦りぱちんこ〜春夏秋冬〜GL", "デジハネCR北斗の拳6 慈母", "CRグレート・ザ・キング", "CRA海物語3R", "CRAルパン三世 I’m a Super hero不二子におまかせ", "CR絶狼RR-Y", "CR地獄少女 弐 きくりの地獄祭りFPA", "CRモンキーターン 神速の勝利者", "パチンコCRリアル鬼ごっこ 99ver.", "CRフィーバー機動戦士ガンダムLAST SHOOTING", "CRAキャプテン翼UU-Y", "CR緑ドン 花火DEボ〜ンジョルノ 1/99ver.", "CRビッグドリーム〜神撃99Ver.", "デジハネCRAガオガオキング2", "CRAスーパー海物語 IN JAPAN with 桃太郎電鉄", "CRAリング 呪い再びFPIZ", "CR遠山の金さん 二人の遠山桜", "CRフィーバーアクエリオンEVOL 99ver.", "CRスーパー海物語", "CRAガールズ&パンツァー99ver.", "CR牙狼闇を照らす者XX", "CR真・花の慶次N3-K", "パチンコCR美男ですね 77Ver.", "CRフィーバー機動戦士ガンダム-LAST SHOOTING-1/99.9type", "CRドラム黄門ちゃま またまたゴチでやんす！ 99.9ver.", "デジハネCRスーパーロボット大戦OG", "CRヤッターマン〜われら天才ドロンボー〜99バージョン", "PA SUPER電役ナナシーDXⅡ88GO", "ミリオンヴィーナス", "P炎のドラム魂GA", "P羽根モノ獣王GO2", "P GOGOピラミッド危機一発4500", "Pミリオンゴッド-一撃-", "PA SUPER電役ナナシーSPECIAL66 Ver2.0", "PHはねもの ハネ釈迦"];
