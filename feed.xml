@@ -6,7 +6,14 @@
     <atom:link href="https://uranai-labo.github.io/uranai-lab/feed.xml" rel="self" type="application/rss+xml"/>
     <description>スロット占い・パチンコ占い、ボーダー計算機、機種カタログ、カレンダー式の収支ノートの更新情報です。</description>
     <language>ja</language>
-    <lastBuildDate>Tue, 01 Dec 2026 15:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 21:00:00 +0900</lastBuildDate>
+    <item>
+      <title>1タップ台を追加しました（架空の台のシミュレーター）</title>
+      <link>https://uranai-labo.github.io/uranai-lab/sim.html</link>
+      <guid isPermaLink="false">sim-1tap-2026-12-02</guid>
+      <pubDate>Wed, 02 Dec 2026 21:00:00 +0900</pubDate>
+      <description>1タップで1回転。RUSHと上乗せループを、お金を使わずに体験できる架空の台です。</description>
+    </item>
     <item>
       <title>機種データを更新しました（2026年12月1日取得）</title>
       <link>https://uranai-labo.github.io/uranai-lab/m/</link>

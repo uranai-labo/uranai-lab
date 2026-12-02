@@ -994,6 +994,7 @@ details.ledger-notice[open] > summary{ margin-bottom:6px; }
 }
 .tool-tile:hover, .tool-tile:focus-visible{ border-color:var(--accent-3); background:#f4eeff; outline:none; }
 .tool-tile:active{ transform:scale(.98); }
+.tool-tile-wide{ grid-column:1 / -1; text-decoration:none; color:inherit; border-color:var(--accent); }
 .tool-ico{ font-size:1.5rem; line-height:1.2; }
 .tool-tile b{ font-size:.9rem; margin-top:4px; }
 .tool-tile small{ font-size:.68rem; line-height:1.5; color:var(--text-muted); }
