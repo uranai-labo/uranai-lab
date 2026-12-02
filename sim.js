@@ -16,7 +16,7 @@
 
   /* 演出の割合（見た目だけ）。先バレは「鳴った回転の当り期待度」が SAKI_TRUST になるように、はずれで鳴る割合を逆算する */
   var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5;
-  var PUCHUN_ON_HIT = 0.12;   // 直行以外の初当りで「ぷちゅん」になる割合（ぷちゅんは当り確定）
+  // 「ぷちゅん」はRUSH直行（直行の出玉が確定）のときだけ。ほかの場面では使わない
   var REVIVE_RATE = 0.35;     // RUSH突入のうち、一度はずれに見せてから復活する割合
 
   var FX = window.SIMFX;
@@ -101,7 +101,7 @@
     $("reels").className = "reels " + (cls || "");
   }
 
-  /* ---------------- ぷちゅん（画面が一瞬で消える。当り確定のときだけ） ---------------- */
+  /* ---------------- ぷちゅん（画面が一瞬で消える。RUSH直行が確定したときだけ） ---------------- */
   async function puchun() {
     FX.bgm(null); FX.sound.puchun(); FX.vibrate(400);
     $("puchun").className = "on";
@@ -114,7 +114,7 @@
   function plan(isHit, direct, prob, inRush) {
     var o = { hit: isHit, direct: direct, rush: inRush, reach: null, puchun: false, cue: false };
     if (isHit) {
-      o.puchun = direct || rnd() < (inRush ? 0.05 : PUCHUN_ON_HIT);
+      o.puchun = direct;
       var r = rnd(); // RUSH中はテンポ重視で、短いリーチを多めにする
       o.reach = inRush ? (r < 0.7 ? "n" : r < 0.92 ? "sp" : "geki") : (r < 0.15 ? "n" : r < 0.65 ? "sp" : "geki");
       var n = direct ? 7 : inRush ? digit() : 1 + 2 * Math.floor(rnd() * 5);
@@ -241,7 +241,7 @@
       FX.sound.rushHit(); FX.flash("pink"); FX.shake(); FX.confetti(18); FX.gain("+" + fmt(spec.rush)); FX.vibrate(70);
       if (rnd() < spec.lp / 100) {
         // 上乗せ：突入した時点で1回分は確定。続きはボタンで抽選する
-        await wait(800); await puchun();
+        await wait(800); startReels(); FX.sound.drum(); await wait(1100);
         addLoop(); showReels([7, 7, 7], "gold"); setMode("loop");
         FX.sound.loopIn(); FX.flash("rainbow"); FX.shake(); FX.confetti(70); FX.banner("上乗せ突入", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([100, 50, 100, 50, 300]);
         msg("上乗せ突入！ +" + fmt(spec.rush) + "玉。" + spec.lq + "%でさらに続きます");
@@ -274,7 +274,8 @@
     screenTone("dead"); msg("突入ならず…"); FX.sound.fail();
     if (!ok) { setMode("result"); await wait(1100); screenTone(""); finishCycle(); return; }
     await wait(1900);                       // はずれに見せてから…
-    await puchun(); screenTone("geki");
+    screenTone("dead"); startReels(); FX.shake(); FX.sound.drum(); FX.vibrate([40, 80, 40, 80, 40]);  // 暗いままリールが再始動して…
+    await wait(1100); screenTone("geki");
     showReels([7, 7, 7], "gold"); FX.sound.revive(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner("復活", "rainbow"); FX.vibrate([100, 50, 100, 50, 350]);
     msg("復活！！");
     track("sim_revive", { spec: specKey });
