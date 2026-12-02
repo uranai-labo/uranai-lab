@@ -1,0 +1,27 @@
+# Supabase (free plan) pauses a project after about a week of low activity, which stops the income-notebook sync
+# and the machine votes. This job reads the database every 3 days. It only uses the publishable (public) key that
+# is already served in votes-config.js, and reads nothing but the public vote summary and one non-existent sync id.
+name: keepalive
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the database
+        run: |
+          url=$(grep -o 'https://[a-z0-9]*\.supabase\.co' votes-config.js | head -1)
+          key=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' votes-config.js | head -1)
+          test -n "$url" && test -n "$key"
+          curl -fsS --retry 3 --retry-delay 10 -m 30 "$url/rest/v1/machine_vote_summary?select=machine&limit=1" \
+            -H "apikey: $key" -H "Authorization: Bearer $key"
+          echo
+          curl -fsS --retry 3 --retry-delay 10 -m 30 -X POST "$url/rest/v1/rpc/ledger_get" \
+            -H "apikey: $key" -H "Authorization: Bearer $key" -H "Content-Type: application/json" \
+            -d '{"p_id":"keepalive-no-such-id"}'
+          echo
