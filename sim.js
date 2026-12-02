@@ -356,27 +356,33 @@
     result = { first: cy.first, rush: cy.rush, direct: cy.direct, chain: chain, rushHits: cy.rushHits, loopHits: cy.loopHits, pay: cy.pay, diff: cy.pay - cost,
       title: titleFor(cy), faster: faster, reachK: cy.rushHits > 0 ? Math.pow(contRate(), cy.rushHits) : null };
     $("res-title").textContent = result.title;
-    $("res-first").textContent = fmt(result.first) + "回転" + (result.direct ? "（RUSH直行）" : "");
+    $("res-first").innerHTML = fmt(result.first) + "回転" + (result.direct ? "<small>RUSH直行</small>" : "");
     $("res-chain").textContent = result.rush ? result.chain + "連" + (result.loopHits ? "（うち上乗せ" + result.loopHits + "回）" : "") : "突入ならず";
     $("res-pay").textContent = fmt(result.pay) + "玉";
-    $("res-diff").textContent = signed(result.diff) + "玉（約" + signed(result.diff * YEN_PER_BALL) + "円）";
+    $("res-diff").innerHTML = signed(result.diff) + "玉<small>約" + signed(result.diff * YEN_PER_BALL) + "円</small>";
     $("res-diff").className = result.diff >= 0 ? "plus" : "minus";
-    var luck = "同じ台で100人が打つと、約" + pct(result.faster) + "人はあなたより早く初当りします。";
+    var luck = result.first === 1 ? "1回転目の初当りです。これより早く当てることはできません。" : "同じ台で100人が打つと、約" + pct(result.faster) + "人はあなたより早く初当りします。";
     if (result.direct) luck += " RUSH直行は、初当りの" + spec.dr + "%でしか起きません。";
     if (result.reachK !== null) luck += " RUSHで" + result.rushHits + "回以上当てられる人は、突入した人の" + pct(result.reachK) + "%です。";
     $("res-luck").textContent = luck;
-    $("result").hidden = false;
+    var tier = !result.rush ? "single" : result.direct ? "direct" : (result.chain >= 8 || result.loopHits >= 4) ? "big" : "rush";
+    $("result").setAttribute("data-tier", tier);
+    $("res-hero").innerHTML = result.rush ? result.chain + "<small>連</small>" : "単発";
+    $("result").hidden = false; $("result").scrollTop = 0; document.body.style.overflow = "hidden";
+    $("btn-resume").focus({ preventScroll: true });
     renderLamp();
     track("sim_end", { chain: result.rush ? result.chain : 0, spins: result.first, pay: result.pay, spec: specKey });
-    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
   }
+  function closeResult() { $("result").hidden = true; document.body.style.overflow = ""; }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("result").hidden) resume(); });
   function resume() {
-    $("result").hidden = true; st.since = 0; st.cycle = null; screenTone(""); showReels([1, 2, 3], ""); setMode("normal"); msg("通常時に戻りました");
+    closeResult(); st.since = 0; st.cycle = null; screenTone(""); showReels([1, 2, 3], ""); setMode("normal"); msg("通常時に戻りました");
     $("machine").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function reset(note) {
     gen++; stopAuto(); busy = false; inReach = false; skip = false; newSession();
-    $("result").hidden = true; $("puchun").className = ""; $("machine").classList.remove("saki");
+    closeResult(); $("puchun").className = ""; $("machine").classList.remove("saki");
     screenTone(""); showReels([1, 2, 3], ""); setMode("normal"); renderSpec();
     msg(note || "ボタンを押すと1回転します");
   }
@@ -393,8 +399,10 @@
   function drawCard() {
     var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 630;
     var g = cv.getContext("2d"), font = '"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
-    g.fillStyle = "#12071f"; g.fillRect(0, 0, 1200, 630);
-    g.strokeStyle = "#ffb703"; g.lineWidth = 10; g.strokeRect(24, 24, 1152, 582);
+    var edge = !result.rush ? "#b9c2d8" : result.direct ? "#7cf5ff" : (result.chain >= 8 || result.loopHits >= 4) ? "#ffb703" : "#ff4f93";
+    var bg = g.createRadialGradient(600, 120, 40, 600, 300, 800); bg.addColorStop(0, "#3a2166"); bg.addColorStop(0.6, "#0d0719"); bg.addColorStop(1, "#030106");
+    g.fillStyle = bg; g.fillRect(0, 0, 1200, 630);
+    g.strokeStyle = edge; g.lineWidth = 10; g.strokeRect(24, 24, 1152, 582);
     g.textAlign = "center"; g.fillStyle = "#ffb703"; g.font = "bold 34px " + font;
     g.fillText("1タップ台　1/" + spec.p + "・RUSH継続" + (contRate() * 100).toFixed(1) + "%（架空の台）", 600, 90);
     g.fillStyle = "#ffffff"; g.font = "bold 76px " + font; g.fillText("「" + result.title + "」", 600, 200);

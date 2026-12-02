@@ -50,13 +50,41 @@
   .handle.judge{ background:radial-gradient(circle at 35% 30%,#ffd76a,#e08a00); color:#2a1650; font-size:1.05rem; }
   .handle:focus-visible, .presets button:focus-visible{ outline:3px solid #ffb703; outline-offset:2px; }
   .hold-note{ font-size:.72rem; color:#b7a9d6; margin:0; }
-  .result{ margin-top:14px; border:3px solid var(--accent-2); border-radius:16px; padding:14px; text-align:center; scroll-margin:8px; }
-  .result h2{ margin:2px 0 8px; font-size:1.3rem; color:var(--accent); }
-  .result dl{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; text-align:left; max-width:320px; margin:0 auto 8px; font-size:.9rem; }
-  .result dt{ color:var(--text-muted); } .result dd{ margin:0; font-weight:800; }
-  .result dd.plus{ color:#0a7d4f; } .result dd.minus{ color:#c0134f; }
-  .result p{ font-size:.82rem; margin:6px 0 10px; }
-  .res-btns{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  /* 結果画面（全画面・暗め）。成績で色が変わる：単発=銀 / RUSH=桃 / 大連=金 / 直行=虹 */
+  .res-over{ --tier:#b9c2d8; --tier2:#eef2ff; position:fixed; inset:0; z-index:900; display:flex; overflow-y:auto; padding:18px 14px; color:#fff; text-align:center;
+    background:radial-gradient(circle at 50% 16%, rgba(34,17,62,.975), rgba(5,2,10,.99) 58%, #020104); animation:resfade .35s ease-out; }
+  .res-over[hidden]{ display:none; }
+  .res-over[data-tier="rush"]{ --tier:#ff4f93; --tier2:#ffd1e3; }
+  .res-over[data-tier="big"]{ --tier:#ffb703; --tier2:#fff0b8; }
+  .res-over[data-tier="direct"]{ --tier:#7cf5ff; --tier2:#ffffff; }
+  .res-card{ position:relative; width:100%; max-width:390px; margin:auto; padding:18px 16px 16px; border-radius:20px; overflow:hidden; isolation:isolate;
+    background:linear-gradient(180deg,#17102a,#0a0613 70%); border:1px solid var(--tier); box-shadow:0 0 0 4px rgba(0,0,0,.6), 0 0 34px -4px var(--tier); animation:resin .45s cubic-bezier(.2,1.3,.5,1); }
+  .res-card::before{ content:""; position:absolute; left:50%; top:118px; width:640px; height:640px; margin:-320px 0 0 -320px; z-index:-1; opacity:.17;
+    background:repeating-conic-gradient(from 0deg, var(--tier) 0 7deg, transparent 7deg 20deg); border-radius:50%; -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%); mask-image:radial-gradient(circle,#000 18%,transparent 68%); animation:rays 26s linear infinite; }
+  .res-over[data-tier="single"] .res-card::before{ opacity:.07; animation:none; }
+  .res-over[data-tier="direct"] .res-card{ border-width:2px; }
+  .res-over[data-tier="direct"] .res-card::before{ opacity:.3; background:repeating-conic-gradient(#ff2d78 0 7deg,transparent 7deg 20deg,#ffb703 20deg 27deg,transparent 27deg 40deg,#7cf5ff 40deg 47deg,transparent 47deg 60deg); }
+  .res-label{ margin:0; font-size:.68rem; letter-spacing:.5em; text-indent:.5em; color:var(--tier); }
+  .res-hero{ margin:2px 0 0; font-size:5rem; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,var(--tier2) 20%,var(--tier) 62%,#fff 64%,var(--tier) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 rgba(0,0,0,.7)); }
+  .res-hero small{ font-size:1.7rem; margin-left:2px; }
+  .res-over h2{ display:inline-block; margin:6px 0 12px; padding:4px 18px; font-size:1.18rem; letter-spacing:.06em; color:#fff; border-block:1px solid var(--tier); background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent); }
+  .res-over dl{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 10px; }
+  .res-over dl div{ background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:7px 6px; min-width:0; }
+  .res-over dt{ font-size:.64rem; letter-spacing:.14em; color:#a99cc8; }
+  .res-over dd{ margin:2px 0 0; font-size:1.02rem; font-weight:900; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .res-over dd small{ display:block; font-size:.72rem; font-weight:700; opacity:.85; }
+  .res-over dd.plus{ color:#6ee7a8; } .res-over dd.minus{ color:#ff7d99; }
+  .res-over #res-luck{ margin:0 0 12px; font-size:.74rem; line-height:1.6; color:#c9bde0; }
+  .res-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .res-btns button{ border-radius:999px; padding:11px 8px; font-weight:800; font-size:.84rem; cursor:pointer; color:#fff; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.28); }
+  .res-btns #btn-resume{ grid-column:1 / -1; order:-1; padding:14px; font-size:1rem; border:0; color:#10081c; background:linear-gradient(180deg,var(--tier2),var(--tier)); box-shadow:0 4px 0 rgba(0,0,0,.55); }
+  .res-btns button:active{ transform:translateY(2px); }
+  .res-btns button:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  @keyframes resfade{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes resin{ from{ opacity:0; transform:scale(.86) translateY(24px); } to{ opacity:1; transform:none; } }
+  @keyframes rays{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){ .res-over, .res-card, .res-card::before{ animation:none !important; } }
   .sim-card details{ margin-top:14px; font-size:.86rem; }
   .sim-card summary{ cursor:pointer; font-weight:700; }
   .form{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:10px 0; }
@@ -204,20 +232,23 @@
 
     <p class="spec-line" id="spec-line" style="margin-top:10px"></p>
 
-    <section class="result" id="result" hidden>
-      <p style="margin:0">今回の称号</p>
-      <h2 id="res-title"></h2>
-      <dl>
-        <dt>初当り</dt><dd id="res-first"></dd>
-        <dt>RUSH</dt><dd id="res-chain"></dd>
-        <dt>出玉</dt><dd id="res-pay"></dd>
-        <dt>差玉の目安</dt><dd id="res-diff"></dd>
-      </dl>
-      <p id="res-luck"></p>
-      <div class="res-btns">
-        <button type="button" class="btn-primary" id="btn-share">Xで結果を投稿</button>
-        <button type="button" class="btn-secondary" id="btn-save">画像を保存</button>
-        <button type="button" class="btn-secondary" id="btn-resume">続けて打つ</button>
+    <section class="res-over" id="result" hidden role="dialog" aria-modal="true" aria-labelledby="res-title" data-tier="single">
+      <div class="res-card">
+        <p class="res-label">RESULT</p>
+        <p class="res-hero" id="res-hero"></p>
+        <h2 id="res-title"></h2>
+        <dl>
+          <div><dt>初当り</dt><dd id="res-first"></dd></div>
+          <div><dt>RUSH</dt><dd id="res-chain"></dd></div>
+          <div><dt>出玉</dt><dd id="res-pay"></dd></div>
+          <div><dt>差玉の目安</dt><dd id="res-diff"></dd></div>
+        </dl>
+        <p id="res-luck"></p>
+        <div class="res-btns">
+          <button type="button" id="btn-share">Xで結果を投稿</button>
+          <button type="button" id="btn-save">画像を保存</button>
+          <button type="button" id="btn-resume">続けて打つ</button>
+        </div>
       </div>
     </section>
 
