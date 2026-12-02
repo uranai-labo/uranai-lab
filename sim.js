@@ -19,7 +19,7 @@
   // 「ぷちゅん」はRUSH直行（直行の出玉が確定）のときだけ。ほかの場面では使わない
   var REVIVE_RATE = 0.35;     // RUSH突入のうち、一度はずれに見せてから復活する割合
 
-  var FX = window.SIMFX;
+  var FX = window.SIMFX, Y = window.SIMY;
   var spec = copy(PRESETS.middle), specKey = "middle", rate = 17;
   var st, started = false, sakiOn = true;
   var gen = 0, busy = false, holding = false, queued = false, skip = false, inReach = false, holdTimer = null;
@@ -47,7 +47,22 @@
 
   /* ---------------- 状態と表示 ---------------- */
   function newSession() { st = { mode: "normal", since: 0, total: 0, hits: 0, bestChain: 0, balls: 0, used: 0, cycle: null, remain: 0 }; }
+  // 通常時の演出の期待度一覧（いまの台の確率から計算する）
+  function renderTrust() {
+    var p = 1 / spec.p, d = spec.dr / 100;
+    var rows = Y.table(p, d);
+    var sakiMiss = Math.min(1, SAKI_ON_HIT * p * (1 - SAKI_TRUST) / (SAKI_TRUST * (1 - p))), sakiAll = p * SAKI_ON_HIT + (1 - p) * sakiMiss;
+    rows.push({ name: "先バレ（重低音＋台の枠の色が変わる）", trust: p * SAKI_ON_HIT / sakiAll, every: 1 / sakiAll });
+    if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
+    rows.sort(function (a, b) { return b.trust - a.trust || b.every - a.every; });
+    $("trust-body").innerHTML = rows.map(function (r) {
+      var v = r.trust * 100, s = v >= 99.95 ? "100%" : v >= 10 ? v.toFixed(0) + "%" : v.toFixed(1) + "%";
+      var stars = r.trust >= 0.999 ? "確定" : r.trust >= 0.75 ? "★★★★★" : r.trust >= 0.45 ? "★★★★" : r.trust >= 0.2 ? "★★★" : r.trust >= 0.07 ? "★★" : "★";
+      return "<tr><td>" + r.name + "</td><td class=\"n\"><b>" + s + "</b><small>" + stars + "</small></td><td class=\"n\">約" + fmt(r.every) + "回転に1回</td></tr>";
+    }).join("");
+  }
   function renderSpec() {
+    renderTrust();
     var c = contRate(), b = borderSpins();
     $("spec-line").innerHTML = "初当り <b>1/" + spec.p + "</b>　RUSH突入 <b>" + spec.entry + "%</b>　RUSH中 <b>1/" + spec.rp + "</b>×<b>" + spec.rn + "回</b>（継続率 <b>" + (c * 100).toFixed(1) + "%</b>）　RUSH中の当りの <b>" + spec.lp + "%</b> で上乗せ <b>+" + fmt(spec.rush) + "玉</b>、さらに <b>" + spec.lq + "%</b> でループ　初当りの <b>" + spec.dr + "%</b> はRUSH直行 <b>" + fmt(spec.dp) + "玉</b>";
     $("border-line").innerHTML = "この台のボーダー（等価の目安）は <b>" + (isFinite(b) ? b.toFixed(1) : "—") + "回転</b>／1,000円。いまの回転率 " + rate + "回転は、期待値 <b>" +
@@ -112,15 +127,18 @@
   /* ---------------- 1回転の演出 ---------------- */
   // 抽選結果（hit）を受け取ってから、見せ方を決める
   function plan(isHit, direct, prob, inRush) {
-    var o = { hit: isHit, direct: direct, rush: inRush, reach: null, puchun: false, cue: false };
+    var o = { hit: isHit, direct: direct, rush: inRush, reach: null, puchun: false, cue: false, yokoku: null };
+    if (!inRush && !direct) { o.yokoku = Y.plan(isHit, prob, spec.dr / 100, rnd); o.reach = o.yokoku.reach; } // 通常時の予告（sim-yokoku.js）
+    else if (inRush) { // RUSH中はテンポ重視で、短いリーチを多めにする
+      var r = rnd();
+      if (isHit) o.reach = r < 0.7 ? "n" : r < 0.92 ? "sp" : "geki";
+      else if (r < 0.08) { var q = rnd(); o.reach = q < 0.85 ? "n" : q < 0.999 ? "sp" : "geki"; }
+    }
     if (isHit) {
       o.puchun = direct;
-      var r = rnd(); // RUSH中はテンポ重視で、短いリーチを多めにする
-      o.reach = inRush ? (r < 0.7 ? "n" : r < 0.92 ? "sp" : "geki") : (r < 0.15 ? "n" : r < 0.65 ? "sp" : "geki");
       var n = direct ? 7 : inRush ? digit() : 1 + 2 * Math.floor(rnd() * 5);
       o.d = [n, n, n];
-    } else if (rnd() < (inRush ? 0.08 : 0.06)) {
-      var q = rnd(); o.reach = q < 0.85 ? "n" : q < 0.999 ? "sp" : "geki";
+    } else if (o.reach) {
       var a = digit(); o.d = [a, rnd() < 0.5 ? (a % 9) + 1 : ((a + 7) % 9) + 1, a];
     } else {
       var l = digit(), c = digit(), rr = digit();
@@ -143,11 +161,15 @@
     screenTone("");
     if (o.cue) {
       skip = false; inReach = true;
-      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.vibrate(120); msg("キュイン！ 先バレ発生");
+      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.shake(); FX.vibrate([90, 60, 220]); msg("ドドンッ…！ 先バレ発生");
       await wait(650);
     }
+    var y = o.yokoku || {}, tools = { wait: wait, rnd: rnd, startReels: startReels, stopReel: stopReel, msg: msg };
+    if (y.step || y.serifu || y.giji || y.quiet) { inReach = true; skip = false; } // 予告が出た回転は早送りしない
+    if (y.quiet) { screenTone("quiet"); msg("……（音が消えた）"); }
     startReels();
-    if (!o.cue) FX.sound.spin();
+    if (!o.cue && !y.quiet) FX.sound.spin();
+    if (y.quiet) { await wait(900); screenTone(""); }
     if (o.puchun) {
       inReach = true; skip = false;
       await wait(260); stopReel(0, o.d[0]); FX.sound.stop();
@@ -155,7 +177,9 @@
       showReels(o.d, o.direct ? "gold" : "hit");
       return;
     }
+    await Y.during(o, tools);
     await pause(t[0]); stopReel(0, o.d[0]); FX.sound.stop();       // 左
+    await Y.afterLeft(o, tools);
     await pause(t[1]); stopReel(2, o.d[2]); FX.sound.stop();       // 右
     if (o.d[0] === o.d[2]) await reachShow(o);                     // テンパイ → 中リール
     else { await pause(t[2]); stopReel(1, o.d[1]); FX.sound.stop(); }
@@ -166,6 +190,7 @@
     if (tier === "sp") { screenTone("sp"); FX.banner("SPリーチ", "pink"); FX.sound.spReach(); msg("SPリーチ！"); FX.flash("pink"); await wait(900); }
     else if (tier === "geki") { screenTone("geki"); FX.banner("激アツ", "rainbow"); FX.sound.geki(); msg("激アツリーチ！！"); FX.flash("rainbow"); FX.shake(); await wait(1100); }
     else { FX.banner("リーチ"); FX.sound.reach(); msg("リーチ！"); await wait(450); }
+    await Y.onReach(o, { wait: wait, rnd: rnd, msg: msg });
     var steps = tier === "geki" ? 11 : tier === "sp" ? 8 : 4;
     clearInterval(rollers[1]); rollers[1] = null; reel(1).className = "slow";
     for (var k = steps; k >= 1; k--) {              // 中リールがゆっくり近づいて、最後に止まる
@@ -209,7 +234,7 @@
       st.balls += spec.dp; st.remain = spec.rn;
       st.cycle = { first: st.since, rush: true, direct: true, rushHits: 0, loopHits: 0, pay: spec.dp };
       setMode("rush"); showReels([7, 7, 7], "gold");
-      FX.sound.premium(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner("RUSH直行", "rainbow"); FX.gain("+" + fmt(spec.dp)); FX.vibrate([120, 60, 120, 60, 400]);
+      FX.sound.kyuin(); FX.sound.premium(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner("RUSH直行", "rainbow"); FX.gain("+" + fmt(spec.dp)); FX.vibrate([120, 60, 120, 60, 400]);
       msg("プレミアム！ RUSH直行 +" + fmt(spec.dp) + "玉（" + fmt(st.since) + "回転目）");
       track("sim_hit", { spins: st.since, spec: specKey }); track("sim_direct", { spec: specKey });
       await wait(1800);
@@ -219,7 +244,7 @@
       setMode("judge"); $("reels").className = "reels hit";
       msg("大当り！ " + fmt(st.since) + "回転目。+" + fmt(spec.first) + "玉。突入チャンスのボタンを押してください");
       track("sim_hit", { spins: st.since, spec: specKey });
-      FX.sound.hit(); FX.flash(); FX.shake(); FX.confetti(36); FX.banner("大当り"); FX.gain("+" + fmt(spec.first)); FX.vibrate([80, 40, 160]);
+      FX.sound.kyuin(); FX.sound.hit(); FX.flash(); FX.shake(); FX.confetti(36); FX.banner("大当り"); FX.gain("+" + fmt(spec.first)); FX.vibrate([80, 40, 160]);
       await wait(900);
     }
   }
@@ -238,12 +263,12 @@
       var used = spec.rn - st.remain; st.remain = spec.rn;
       $("reels").className = "reels hit"; renderLamp(); FX.bgm("rush");
       msg(chainNow() + "連！ " + used + "回転で当り。+" + fmt(spec.rush) + "玉（今回の合計 " + fmt(st.cycle.pay) + "玉）");
-      FX.sound.rushHit(); FX.flash("pink"); FX.shake(); FX.confetti(18); FX.gain("+" + fmt(spec.rush)); FX.vibrate(70);
+      FX.sound.kyuin(); FX.sound.rushHit(); FX.flash("pink"); FX.shake(); FX.confetti(18); FX.gain("+" + fmt(spec.rush)); FX.vibrate(70);
       if (rnd() < spec.lp / 100) {
         // 上乗せ：突入した時点で1回分は確定。続きはボタンで抽選する
         await wait(800); startReels(); FX.sound.drum(); await wait(1100);
         addLoop(); showReels([7, 7, 7], "gold"); setMode("loop");
-        FX.sound.loopIn(); FX.flash("rainbow"); FX.shake(); FX.confetti(70); FX.banner("上乗せ突入", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([100, 50, 100, 50, 300]);
+        FX.sound.kyuin(); FX.sound.loopIn(); FX.flash("rainbow"); FX.shake(); FX.confetti(70); FX.banner("上乗せ突入", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([100, 50, 100, 50, 300]);
         msg("上乗せ突入！ +" + fmt(spec.rush) + "玉。" + spec.lq + "%でさらに続きます");
         track("sim_loop", { spec: specKey });
         await wait(1100);
@@ -270,13 +295,13 @@
     await wait(650); stopReel(0, ok && !revive ? 7 : 3); FX.sound.stop();
     await wait(550); stopReel(2, ok && !revive ? 7 : 1); FX.sound.stop();
     await wait(900); stopReel(1, ok && !revive ? 7 : 4); FX.sound.stop();
-    if (ok && !revive) { await enterRush("RUSH突入！"); return; }
+    if (ok && !revive) { FX.sound.kyuin(); await enterRush("RUSH突入！"); return; }
     screenTone("dead"); msg("突入ならず…"); FX.sound.fail();
     if (!ok) { setMode("result"); await wait(1100); screenTone(""); finishCycle(); return; }
     await wait(1900);                       // はずれに見せてから…
     screenTone("dead"); startReels(); FX.shake(); FX.sound.drum(); FX.vibrate([40, 80, 40, 80, 40]);  // 暗いままリールが再始動して…
     await wait(1100); screenTone("geki");
-    showReels([7, 7, 7], "gold"); FX.sound.revive(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner("復活", "rainbow"); FX.vibrate([100, 50, 100, 50, 350]);
+    showReels([7, 7, 7], "gold"); FX.sound.kyuin(); FX.sound.revive(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner("復活", "rainbow"); FX.vibrate([100, 50, 100, 50, 350]);
     msg("復活！！");
     track("sim_revive", { spec: specKey });
     await wait(1400); screenTone("");
@@ -297,7 +322,7 @@
     await wait(700); stopReel(1, ok ? 7 : 6); FX.sound.stop();
     if (ok) {
       addLoop(); setMode("loop"); $("reels").className = "reels gold";
-      FX.sound.loopHit(st.cycle.loopHits); FX.flash("rainbow"); FX.shake(); FX.confetti(40); FX.banner("ループ継続", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([50, 30, 120]);
+      FX.sound.kyuin(); FX.sound.loopHit(st.cycle.loopHits); FX.flash("rainbow"); FX.shake(); FX.confetti(40); FX.banner("ループ継続", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([50, 30, 120]);
       msg(chainNow() + "連！ ループ継続 +" + fmt(spec.rush) + "玉（今回の合計 " + fmt(st.cycle.pay) + "玉）");
       await wait(600);
     } else {

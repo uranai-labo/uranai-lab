@@ -51,8 +51,15 @@ window.SIMFX = (function () {
     stop: function () { tone(210, 0.05, { type: "square", vol: 0.09, to: 120 }); },
     tick: function (k) { tone(420 + k * 38, 0.07, { type: "square", vol: 0.1 }); noise(0.04, 0, 0.06, 1800); },
     miss: function () { tone(240, 0.28, { type: "triangle", vol: 0.12, to: 110 }); },
-    // 先バレ：「キュイン」
-    saki: function () { tone(700, 0.2, { type: "sawtooth", vol: 0.16, to: 3200 }); tone(3200, 0.36, { type: "square", vol: 0.1, at: 0.19, to: 2900 }); notes([2093, 3136], 0.07, 0.18, { at: 0.22, type: "sine", vol: 0.14 }); noise(0.25, 0, 0.14, 7000); },
+    // 先バレ：重い一撃（ドドンッ＋低い和音の余韻）
+    saki: function () {
+      tone(120, 0.5, { type: "sine", vol: 0.55, to: 36 }); noise(0.22, 0, 0.42, 130);
+      tone(100, 0.9, { type: "sine", vol: 0.6, at: 0.17, to: 30 }); noise(0.35, 0.17, 0.48, 95);
+      [65.4, 98, 130.8, 196].forEach(function (f, i) { tone(f, 1.15, { type: i < 2 ? "sawtooth" : "triangle", vol: i < 2 ? 0.13 : 0.1, at: 0.17 }); tone(f * 1.006, 1.15, { type: "triangle", vol: 0.07, at: 0.17 }); });
+      tone(392, 0.9, { type: "triangle", vol: 0.06, at: 0.17, to: 370 });
+    },
+    // キュイン：図柄がそろった瞬間だけ鳴らす
+    kyuin: function () { tone(700, 0.2, { type: "sawtooth", vol: 0.17, to: 3200 }); tone(3200, 0.4, { type: "square", vol: 0.11, at: 0.19, to: 2900 }); notes([2093, 3136], 0.07, 0.2, { at: 0.22, type: "sine", vol: 0.15 }); noise(0.25, 0, 0.14, 7000); },
     // ぷちゅん：一瞬の落下音のあとは無音
     puchun: function () { noise(0.07, 0, 0.35, 3000); tone(1700, 0.2, { type: "sine", vol: 0.3, to: 34 }); tone(90, 0.22, { type: "square", vol: 0.14, at: 0.02, to: 30 }); },
     spReach: function () { for (var i = 0; i < 6; i++) { tone(80, 0.13, { type: "sine", vol: 0.28, at: i * 0.28, to: 42 }); } tone(220, 1.6, { type: "sawtooth", vol: 0.06, to: 880 }); notes([660, 880, 660, 880], 0.11, 0.09, { vol: 0.1 }); },
@@ -106,6 +113,6 @@ window.SIMFX = (function () {
   }
   function vibrate(p) { if (!muted && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); }
 
-  return { sound: sound, bgm: bgm, banner: banner, gain: gain, flash: flash, confetti: confetti, shake: shake, vibrate: vibrate,
+  return { sound: sound, tone: tone, noise: noise, notes: notes, bgm: bgm,banner: banner, gain: gain, flash: flash, confetti: confetti, shake: shake, vibrate: vibrate,
            isMuted: function () { return muted; }, setMuted: setMuted, unlock: ctx };
 })();
