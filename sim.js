@@ -52,7 +52,7 @@
     var p = 1 / spec.p, d = spec.dr / 100;
     var rows = Y.table(p, d);
     var sakiMiss = Math.min(1, SAKI_ON_HIT * p * (1 - SAKI_TRUST) / (SAKI_TRUST * (1 - p))), sakiAll = p * SAKI_ON_HIT + (1 - p) * sakiMiss;
-    rows.push({ name: "先バレ（重低音＋台の枠の色が変わる）", trust: p * SAKI_ON_HIT / sakiAll, every: 1 / sakiAll });
+    rows.push({ name: "先バレ（ぽきゅーん音＋台の枠の色が変わる）", trust: p * SAKI_ON_HIT / sakiAll, every: 1 / sakiAll });
     if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
     rows.sort(function (a, b) { return b.trust - a.trust || b.every - a.every; });
     $("trust-body").innerHTML = rows.map(function (r) {
@@ -161,8 +161,8 @@
     screenTone("");
     if (o.cue) {
       skip = false; inReach = true;
-      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.shake(); FX.vibrate([90, 60, 220]); msg("ドドンッ…！ 先バレ発生");
-      await wait(650);
+      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.shake(); FX.vibrate([90, 60, 220]); msg("ポキューーン！ 先バレ発生");
+      await wait(950);
     }
     var y = o.yokoku || {}, tools = { wait: wait, rnd: rnd, startReels: startReels, stopReel: stopReel, msg: msg };
     if (y.step || y.serifu || y.giji || y.quiet) { inReach = true; skip = false; } // 予告が出た回転は早送りしない

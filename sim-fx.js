@@ -37,8 +37,40 @@ window.SIMFX = (function () {
     list.forEach(function (f, i) { var o = { at: i * step }; for (var k in opt) o[k] = opt[k]; tone(f, dur, o); });
   }
 
+  /* 「ぽ」（はじける低音）→「きゅ」（一気に跳ね上がる）→「ーーん」（高い音が揺れながら残響して伸びる）
+     びっくりする音だが、割れないようにコンプレッサーを通す */
+  function pokyuun(c, out, t) {
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.2; comp.connect(out);
+    var bus = c.createGain(); bus.connect(comp);
+    var delay = c.createDelay(1), back = c.createGain(), wet = c.createGain(); delay.delayTime.value = 0.145; back.gain.value = 0.42; wet.gain.value = 0.4;
+    delay.connect(back); back.connect(delay); delay.connect(wet); wet.connect(comp);
+    function voice(type, at, dur, vol, points, echo, vib) {
+      var o = c.createOscillator(), g = c.createGain(); o.type = type;
+      o.frequency.setValueAtTime(points[0][1], t + at);
+      points.slice(1).forEach(function (p) { o.frequency.exponentialRampToValueAtTime(p[1], t + at + p[0]); });
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.006);
+      var hold = echo ? 0.66 : 0.35;   // 「ーーん」の部分は長く保つ
+      g.gain.setValueAtTime(vol, t + at + dur * hold);
+      if (echo) g.gain.exponentialRampToValueAtTime(vol * 0.45, t + at + dur * 0.86);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      if (vib) { var l = c.createOscillator(), d = c.createGain(); l.frequency.value = 10.5; d.gain.setValueAtTime(0.01, t + at); d.gain.linearRampToValueAtTime(vib, t + at + dur * 0.6); l.connect(d); d.connect(o.frequency); l.start(t + at); l.stop(t + at + dur + 0.05); }
+      o.connect(g); g.connect(bus); if (echo) g.connect(delay); o.start(t + at); o.stop(t + at + dur + 0.05);
+    }
+    // ぽ
+    voice("sine", 0, 0.11, 0.95, [[0, 150], [0.05, 640], [0.1, 420]], false);
+    var n = Math.floor(c.sampleRate * 0.025), buf = c.createBuffer(1, n, c.sampleRate), data = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var click = c.createBufferSource(), cg = c.createGain(); click.buffer = buf; cg.gain.value = 0.5; click.connect(cg); cg.connect(bus); click.start(t);
+    // きゅーーん
+    voice("sawtooth", 0.13, 1.35, 0.26, [[0, 430], [0.13, 3050], [0.45, 2850], [1.35, 2250]], true, 70);
+    voice("square", 0.13, 1.2, 0.1, [[0, 645], [0.13, 4575], [0.45, 4275], [1.2, 3375]], true, 100);
+    voice("sine", 0.13, 1.5, 0.3, [[0, 215], [0.13, 1525], [0.45, 1425], [1.5, 1125]], true, 34);
+    // 跳ね上がった瞬間の衝撃
+    voice("sine", 0.25, 0.4, 0.6, [[0, 140], [0.4, 40]], false);
+  }
+
   var sound = {
-    spin: function () { tone(150, 0.035, { type: "triangle", vol: 0.12, to: 90 }); noise(0.025, 0, 0.08, 2400); },
+    spin:function () { tone(150, 0.035, { type: "triangle", vol: 0.12, to: 90 }); noise(0.025, 0, 0.08, 2400); },
     reach: function () { tone(320, 0.42, { type: "sawtooth", vol: 0.09, to: 960 }); notes([880, 880, 880], 0.12, 0.07, { vol: 0.07 }); },
     hit: function () { notes([523, 659, 784, 1047, 784, 1047, 1319], 0.085, 0.16, { vol: 0.14 }); tone(131, 0.6, { type: "sawtooth", vol: 0.1 }); noise(0.35, 0, 0.18, 3200); },
     drum: function () { for (var i = 0; i < 18; i++) noise(0.05, i * 0.055, 0.1 + i * 0.012, 260); },
@@ -51,13 +83,8 @@ window.SIMFX = (function () {
     stop: function () { tone(210, 0.05, { type: "square", vol: 0.09, to: 120 }); },
     tick: function (k) { tone(420 + k * 38, 0.07, { type: "square", vol: 0.1 }); noise(0.04, 0, 0.06, 1800); },
     miss: function () { tone(240, 0.28, { type: "triangle", vol: 0.12, to: 110 }); },
-    // 先バレ：重い一撃（ドドンッ＋低い和音の余韻）
-    saki: function () {
-      tone(120, 0.5, { type: "sine", vol: 0.55, to: 36 }); noise(0.22, 0, 0.42, 130);
-      tone(100, 0.9, { type: "sine", vol: 0.6, at: 0.17, to: 30 }); noise(0.35, 0.17, 0.48, 95);
-      [65.4, 98, 130.8, 196].forEach(function (f, i) { tone(f, 1.15, { type: i < 2 ? "sawtooth" : "triangle", vol: i < 2 ? 0.13 : 0.1, at: 0.17 }); tone(f * 1.006, 1.15, { type: "triangle", vol: 0.07, at: 0.17 }); });
-      tone(392, 0.9, { type: "triangle", vol: 0.06, at: 0.17, to: 370 });
-    },
+    // 先バレ：「ぽきゅーーん」
+    saki: function () { if (muted || !ctx()) return; pokyuun(ac, master, ac.currentTime + 0.01); },
     // キュイン：図柄がそろった瞬間だけ鳴らす
     kyuin: function () { tone(700, 0.2, { type: "sawtooth", vol: 0.17, to: 3200 }); tone(3200, 0.4, { type: "square", vol: 0.11, at: 0.19, to: 2900 }); notes([2093, 3136], 0.07, 0.2, { at: 0.22, type: "sine", vol: 0.15 }); noise(0.25, 0, 0.14, 7000); },
     // ぷちゅん：一瞬の落下音のあとは無音
@@ -113,6 +140,6 @@ window.SIMFX = (function () {
   }
   function vibrate(p) { if (!muted && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); }
 
-  return { sound: sound, tone: tone, noise: noise, notes: notes, bgm: bgm,banner: banner, gain: gain, flash: flash, confetti: confetti, shake: shake, vibrate: vibrate,
+  return { sound: sound, pokyuun: pokyuun, tone: tone,noise: noise, notes: notes, bgm: bgm,banner: banner, gain: gain, flash: flash, confetti: confetti, shake: shake, vibrate: vibrate,
            isMuted: function () { return muted; }, setMuted: setMuted, unlock: ctx };
 })();
