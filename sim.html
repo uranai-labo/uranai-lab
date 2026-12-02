@@ -155,6 +155,8 @@
   @keyframes crt{ 0%{ transform:scale(1,1); opacity:.95; } 45%{ transform:scale(1,.006); opacity:1; } 75%{ transform:scale(.012,.006); opacity:1; } 100%{ transform:scale(0,0); opacity:0; } }
   @media (prefers-reduced-motion: reduce){ #puchun.on::after{ display:none; } }
   /* 通常時の予告 */
+  .reels span.seven{ background:linear-gradient(180deg,#fff7cf,#ffb703); color:#d1125a; box-shadow:0 0 18px 6px #ffd23f; animation:sevenpulse .32s ease-in-out infinite alternate; }
+  @keyframes sevenpulse{ from{ transform:scale(1); } to{ transform:scale(1.08); } }
   .screen-lcd.quiet{ filter:brightness(.45); }
   .fx-step{ position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-weight:900; font-size:1.5rem; padding:2px 16px; border-radius:8px; background:#2b6cff; color:#fff; border:2px solid #fff; animation:pop .25s ease-out; white-space:nowrap; }
   .fx-step.s2{ background:#16a34a; font-size:1.75rem; } .fx-step.s3{ background:#d1125a; font-size:2rem; }

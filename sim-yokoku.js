@@ -133,5 +133,5 @@ window.SIMY = (function () {
     if (y.ware) { var w = put("fx-crack", "", 1500); for (var j = 0; j < 11; j++) { var l = document.createElement("i"); l.style.transform = "rotate(" + (j * 33 + c.rnd() * 18) + "deg)"; l.style.width = (38 + c.rnd() * 30) + "%"; w.appendChild(l); } snd.ware(); FX.shake(); c.msg("画面が割れた！！"); await c.wait(800); }
   }
 
-  return { plan: plan, table: table, during: during, afterLeft: afterLeft, onReach: onReach };
+  return { plan: plan, rates: rates, table: table, during: during, afterLeft: afterLeft, onReach: onReach };
 })();

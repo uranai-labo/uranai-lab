@@ -87,6 +87,8 @@ window.SIMFX = (function () {
     saki: function () { if (muted || !ctx()) return; pokyuun(ac, master, ac.currentTime + 0.01); },
     // キュイン：図柄がそろった瞬間だけ鳴らす
     kyuin: function () { tone(700, 0.2, { type: "sawtooth", vol: 0.17, to: 3200 }); tone(3200, 0.4, { type: "square", vol: 0.11, at: 0.19, to: 2900 }); notes([2093, 3136], 0.07, 0.2, { at: 0.22, type: "sine", vol: 0.15 }); noise(0.25, 0, 0.14, 7000); },
+    // 7テンパイ：警報のような上昇音
+    seven: function () { [0, 0.19, 0.38].forEach(function (at, i) { tone(880 + i * 220, 0.17, { type: "square", vol: 0.15, at: at, to: 1320 + i * 330 }); }); notes([1047, 1319, 1568, 2093], 0.07, 0.35, { at: 0.57, type: "sawtooth", vol: 0.12 }); tone(98, 0.8, { type: "sine", vol: 0.35, at: 0.57, to: 50 }); noise(0.5, 0.57, 0.18, 5200); },
     // ぷちゅん：一瞬の落下音のあとは無音
     puchun: function () { noise(0.07, 0, 0.35, 3000); tone(1700, 0.2, { type: "sine", vol: 0.3, to: 34 }); tone(90, 0.22, { type: "square", vol: 0.14, at: 0.02, to: 30 }); },
     spReach: function () { for (var i = 0; i < 6; i++) { tone(80, 0.13, { type: "sine", vol: 0.28, at: i * 0.28, to: 42 }); } tone(220, 1.6, { type: "sawtooth", vol: 0.06, to: 880 }); notes([660, 880, 660, 880], 0.11, 0.09, { vol: 0.1 }); },

@@ -17,7 +17,8 @@
   /* 演出の割合（見た目だけ）。先バレは「鳴った回転の当り期待度」が SAKI_TRUST になるように、はずれで鳴る割合を逆算する */
   var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5;
   // 「ぷちゅん」はRUSH直行（直行の出玉が確定）のときだけ。ほかの場面では使わない
-  var REVIVE_RATE = 0.35;     // RUSH突入のうち、一度はずれに見せてから復活する割合
+  var SEVEN_ON_HIT = 0.25, SEVEN_TRUST = 0.95;   // 大当り（直行以外）のうち7図柄の割合と、7テンパイの期待度
+  var REVIVE_RATE = 0.35;    // RUSH突入のうち、一度はずれに見せてから復活する割合
 
   var FX = window.SIMFX, Y = window.SIMY;
   var spec = copy(PRESETS.middle), specKey = "middle", rate = 17;
@@ -53,6 +54,8 @@
     var rows = Y.table(p, d);
     var sakiMiss = Math.min(1, SAKI_ON_HIT * p * (1 - SAKI_TRUST) / (SAKI_TRUST * (1 - p))), sakiAll = p * SAKI_ON_HIT + (1 - p) * sakiMiss;
     rows.push({ name: "先バレ（ぽきゅーん音＋台の枠の色が変わる）", trust: p * SAKI_ON_HIT / sakiAll, every: 1 / sakiAll });
+    var sevenHit = p * (1 - d) * SEVEN_ON_HIT, sevenAll = sevenHit + (1 - p) * sevenOnMissReach(p, false) * reachMissRate(p, false);
+    if (sevenAll > 0) rows.push({ name: "7テンパイ（左右が7）", trust: sevenHit / sevenAll, every: 1 / sevenAll });
     if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
     rows.sort(function (a, b) { return b.trust - a.trust || b.every - a.every; });
     $("trust-body").innerHTML = rows.map(function (r) {
@@ -125,6 +128,15 @@
   }
 
   /* ---------------- 1回転の演出 ---------------- */
+  function pickDigit(list) { return list[Math.floor(rnd() * list.length)]; }
+  // 7テンパイ（左右が7）は大当り濃厚：はずれのリーチで7テンパイになる割合を、期待度が SEVEN_TRUST になるように逆算する
+  function reachMissRate(prob, inRush) { return inRush ? 0.08 : Y.rates(prob, spec.dr / 100).reachMiss; }
+  function sevenOnMissReach(prob, inRush) {
+    var pr = reachMissRate(prob, inRush), hit = prob * (inRush ? 1 : 1 - spec.dr / 100);
+    if (!(pr > 0)) return 0;
+    return Math.min(1, SEVEN_ON_HIT * hit * (1 - SEVEN_TRUST) / (SEVEN_TRUST * (1 - prob)) / pr);
+  }
+
   // 抽選結果（hit）を受け取ってから、見せ方を決める
   function plan(isHit, direct, prob, inRush) {
     var o = { hit: isHit, direct: direct, rush: inRush, reach: null, puchun: false, cue: false, yokoku: null };
@@ -136,10 +148,12 @@
     }
     if (isHit) {
       o.puchun = direct;
-      var n = direct ? 7 : inRush ? digit() : 1 + 2 * Math.floor(rnd() * 5);
+      var n = direct || rnd() < SEVEN_ON_HIT ? 7 : pickDigit(inRush ? [1, 2, 3, 4, 5, 6, 8, 9] : [1, 3, 5, 9]);
       o.d = [n, n, n];
     } else if (o.reach) {
-      var a = digit(); o.d = [a, rnd() < 0.5 ? (a % 9) + 1 : ((a + 7) % 9) + 1, a];
+      var seven = rnd() < sevenOnMissReach(prob, inRush);
+      var a = seven ? 7 : pickDigit([1, 2, 3, 4, 5, 6, 8, 9]);
+      o.d = [a, rnd() < 0.5 ? (a % 9) + 1 : ((a + 7) % 9) + 1, a];
     } else {
       var l = digit(), c = digit(), rr = digit();
       if (l === rr) rr = (rr % 9) + 1;
@@ -186,6 +200,11 @@
   }
   async function reachShow(o) {
     inReach = true; skip = false; holdPauseReels();
+    if (o.d[0] === 7 && o.d[2] === 7) { // 7テンパイ：大当り濃厚
+      reel(0).className = reel(2).className = "seven";
+      FX.sound.seven(); FX.flash(); FX.shake(); FX.banner("7テンパイ", "rainbow"); FX.confetti(30); FX.vibrate([70, 40, 70, 40, 200]); msg("7テンパイ！！ 大当り濃厚！");
+      await wait(1300);
+    }
     var tier = o.reach || "n";
     if (tier === "sp") { screenTone("sp"); FX.banner("SPリーチ", "pink"); FX.sound.spReach(); msg("SPリーチ！"); FX.flash("pink"); await wait(900); }
     else if (tier === "geki") { screenTone("geki"); FX.banner("激アツ", "rainbow"); FX.sound.geki(); msg("激アツリーチ！！"); FX.flash("rainbow"); FX.shake(); await wait(1100); }
@@ -317,9 +336,9 @@
   async function loopTry() {
     var ok = rnd() < spec.lq / 100;
     msg("ループ抽選…"); startReels(); FX.sound.drum();
-    await wait(380); stopReel(0, 7); FX.sound.stop();
-    await wait(380); stopReel(2, 7); FX.sound.stop();
-    await wait(700); stopReel(1, ok ? 7 : 6); FX.sound.stop();
+    await wait(380); stopReel(0, 3); FX.sound.stop();   // 7テンパイは大当り濃厚なので、半々の抽選には使わない
+    await wait(380); stopReel(2, 3); FX.sound.stop();
+    await wait(700); stopReel(1, ok ? 3 : 2); FX.sound.stop();
     if (ok) {
       addLoop(); setMode("loop"); $("reels").className = "reels gold";
       FX.sound.kyuin(); FX.sound.loopHit(st.cycle.loopHits); FX.flash("rainbow"); FX.shake(); FX.confetti(40); FX.banner("ループ継続", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([50, 30, 120]);
