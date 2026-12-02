@@ -8,9 +8,9 @@
   var YEN_PER_BALL = 4;     // 等価の目安
 
   var PRESETS = {
-    middle: { name: "ミドル 319", p: 319, entry: 50, rp: 99, rn: 151, first: 450, rush: 1500, lp: 10, lq: 50, dr: 1, dp: 3000 },
-    light:  { name: "ライトミドル 199", p: 199, entry: 50, rp: 99, rn: 115, first: 450, rush: 1000, lp: 10, lq: 50, dr: 1, dp: 3000 },
-    ama:    { name: "甘デジ 99", p: 99, entry: 50, rp: 60, rn: 70, first: 360, rush: 540, lp: 10, lq: 50, dr: 1, dp: 3000 },
+    middle: { name: "ミドル 319", p: 319, entry: 50, rp: 99, rn: 168, first: 450, rush: 1500, lp: 10, lq: 50, dr: 1, dp: 3000 },
+    light:  { name: "ライトミドル 199", p: 199, entry: 50, rp: 99, rn: 157, first: 450, rush: 1000, lp: 10, lq: 50, dr: 1, dp: 3000 },
+    ama:    { name: "甘デジ 99", p: 99, entry: 50, rp: 60, rn: 85, first: 360, rush: 540, lp: 10, lq: 50, dr: 1, dp: 3000 },
   };
   var LIMITS = { p: [2, 999], entry: [1, 100], rp: [1.5, 999], rn: [1, 999], first: [0, 9999], rush: [0, 9999], lp: [0, 100], lq: [0, 90], dr: [0, 100], dp: [0, 9999], rate: [8, 40] };
 
