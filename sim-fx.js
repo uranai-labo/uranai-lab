@@ -48,6 +48,17 @@ window.SIMFX = (function () {
     loopIn: function () { tone(200, 0.55, { type: "sawtooth", vol: 0.14, to: 1800 }); notes([1047, 1319, 1568, 2093, 1568, 2093, 2637], 0.08, 0.22, { at: 0.45, vol: 0.14 }); noise(0.6, 0.45, 0.22, 6000); },
     loopHit: function (k) { var base = 784 * Math.pow(1.0595, Math.min(12, k)); notes([base, base * 1.26, base * 1.5, base * 2], 0.06, 0.15, { vol: 0.15 }); noise(0.2, 0, 0.16, 5200); },
     end: function () { notes([659, 523, 392, 523], 0.16, 0.25, { type: "triangle", vol: 0.13 }); },
+    stop: function () { tone(210, 0.05, { type: "square", vol: 0.09, to: 120 }); },
+    tick: function (k) { tone(420 + k * 38, 0.07, { type: "square", vol: 0.1 }); noise(0.04, 0, 0.06, 1800); },
+    miss: function () { tone(240, 0.28, { type: "triangle", vol: 0.12, to: 110 }); },
+    // 先バレ：「キュイン」
+    saki: function () { tone(700, 0.2, { type: "sawtooth", vol: 0.16, to: 3200 }); tone(3200, 0.36, { type: "square", vol: 0.1, at: 0.19, to: 2900 }); notes([2093, 3136], 0.07, 0.18, { at: 0.22, type: "sine", vol: 0.14 }); noise(0.25, 0, 0.14, 7000); },
+    // ぷちゅん：一瞬の落下音のあとは無音
+    puchun: function () { noise(0.07, 0, 0.35, 3000); tone(1700, 0.2, { type: "sine", vol: 0.3, to: 34 }); tone(90, 0.22, { type: "square", vol: 0.14, at: 0.02, to: 30 }); },
+    spReach: function () { for (var i = 0; i < 6; i++) { tone(80, 0.13, { type: "sine", vol: 0.28, at: i * 0.28, to: 42 }); } tone(220, 1.6, { type: "sawtooth", vol: 0.06, to: 880 }); notes([660, 880, 660, 880], 0.11, 0.09, { vol: 0.1 }); },
+    geki: function () { notes([784, 784, 784, 1047, 1319, 1568], 0.1, 0.15, { vol: 0.15 }); tone(180, 2.4, { type: "sawtooth", vol: 0.08, to: 1400 }); for (var i = 0; i < 12; i++) noise(0.07, 0.6 + i * 0.16, 0.1 + i * 0.012, 220); },
+    premium: function () { notes([523, 659, 784, 1047, 1319, 1568, 2093, 1568, 2093, 2637, 3136], 0.085, 0.22, { vol: 0.15 }); notes([131, 165, 196, 262], 0.23, 0.35, { type: "sawtooth", vol: 0.12 }); noise(0.9, 0, 0.2, 6000); },
+    revive: function () { tone(120, 0.5, { type: "sawtooth", vol: 0.16, to: 1600 }); notes([784, 1047, 1319, 1568, 2093, 1568, 2093, 2637], 0.08, 0.24, { at: 0.35, vol: 0.16 }); noise(0.8, 0.35, 0.24, 5000); },
   };
 
   /* RUSH中・ループ中のBGM（短い繰り返し） */
