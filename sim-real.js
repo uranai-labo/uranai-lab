@@ -20,7 +20,7 @@ window.SIMREAL = (function () {
         wou: { name: "War of Underworld", short: "上位RUSH", isRush: true, den: 51.6, spins: 70, end: null, note: "上位ST70回・継続約75%",
         hits: [ { w: 40, balls: 0, drive: true, label: "神器解放SWORD DRIVE" }, { w: 60, balls: 1400, label: "10R大当り" } ] } } },
     ghoul: { name: "喰種399", full: "e 東京喰種", id: 4782, den: 199.9, zden: 399.9, dmmPay: 2998, dmmBorder: 16.7, main: "rush",
-      first: [ { w: 24.5, balls: 1400, to: null, label: "10R大当り" }, { w: 25, balls: 1400, to: "rush", label: "10R大当り" }, { w: 0.5, balls: 280, to: "rush", label: "2R大当り" }, { w: 50, balls: 280, to: null, charge: true, label: "チャージ" } ],
+      first: [ { w: 24.5, balls: 1400, to: null, label: "10R大当り" }, { w: 25, balls: 1400, to: "rush", label: "10R大当り" }, { w: 0.5, balls: 280, to: "rush", charge: true, label: "チャージ昇格" }, { w: 50, balls: 280, to: null, charge: true, label: "チャージ" } ],
       states: { rush: { name: "HYPER喰種RUSH", short: "RUSH", isRush: true, den: 95.3, spins: 130, end: null, note: "ST130回・継続約75%",
         hits: [ { w: 97, balls: 2800, label: "10R×2（3000）" }, { w: 3, balls: 5600, label: "10R×4（6000）" } ] } } },
     ghoul999: { name: "喰種999", full: "e 東京喰種 超デカ超一撃ver.", id: 5024, den: 349.9, zden: 999, dmmPay: 2910, dmmBorder: 30.1, main: "rush",

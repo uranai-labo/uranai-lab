@@ -351,6 +351,14 @@
       FX.sound.hit(); FX.flash(); FX.banner("チャージ"); FX.gain("+" + fmt(bal));
       msg(oc.label + " +" + fmt(bal) + "玉（" + fmt(st.since) + "回転目）"); setMode("result");
       await wait(1300); finishCycle();
+    } else if (charge) {   // チャージからの昇格：図柄は揃わず、そのままRUSHへ
+      inReach = true;
+      FX.sound.hit(); FX.flash(); FX.banner("チャージ"); FX.gain("+" + fmt(bal));
+      msg("チャージ +" + fmt(bal) + "玉（" + fmt(st.since) + "回転目）");
+      await wait(1100);
+      FX.sound.kyuin(); FX.sound.revive(); FX.flash("rainbow"); FX.shake(); FX.confetti(70); FX.banner("昇格", "rainbow"); FX.vibrate([100, 50, 100, 50, 350]);
+      msg("チャージ昇格！！"); await wait(1100);
+      await enterState(st.pending, "チャージ昇格！");
     } else {
       setMode("judge"); $("reels").className = "reels hit";
       msg("大当り！ " + fmt(st.since) + "回転目。" + oc.label + " +" + fmt(bal) + "玉。突入チャンスのボタンを押してください");

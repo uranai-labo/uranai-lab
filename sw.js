@@ -3,7 +3,7 @@
    ・通信できるときは常に最新を取りに行き（ネットワーク優先）、できないときだけキャッシュを使う。
      → 更新を公開した直後でも、古い画面が居座らない。
    ・収支ノートのデータはlocalStorageにあり、サービスワーカーは触らない。 */
-const CACHE = "pslab-static-v5";
+const CACHE = "pslab-static-v6";
 const PRECACHE = [
   "./", "index.html", "style.css", "ads.js", "script.js", "border-tools.js", "catalog-ui.js", "ledger.js", "home.js",
   "borders.js", "machine-db.js", "reviews.js", "votes.js", "votes-config.js",
