@@ -258,9 +258,12 @@
     <button type="button" class="linkish" id="btn-reset">データを消して最初から</button>
 
     <details id="trust-box">
-      <summary>通常時の演出と期待度（一覧）</summary>
+      <summary>演出と期待度（通常時・RUSH中の一覧）</summary>
+      <p class="calc-foot" style="margin-bottom:0"><b>通常時</b></p>
       <table class="trust"><thead><tr><th>演出</th><th class="n">期待度</th><th class="n">出る頻度</th></tr></thead><tbody id="trust-body"></tbody></table>
-      <p class="calc-foot">期待度は、その演出が出た回転が大当りになる割合です。いま選んでいる台の確率から計算しています。演出が重なると、さらに熱くなります。RUSH直行以外の予告は、直行のときには出ません。このほか、突入チャンスで「突入ならず」のあとに復活することがあります（突入に当選した回の35%。復活したらRUSH確定）。RUSH中の演出は、先バレとリーチが中心です。</p>
+      <p class="calc-foot" style="margin-bottom:0"><b>RUSH中</b></p>
+      <table class="trust"><thead><tr><th>演出</th><th class="n">期待度</th><th class="n">出る頻度</th></tr></thead><tbody id="trust-rush-body"></tbody></table>
+      <p class="calc-foot">期待度は、その演出が出た回転が大当りになる割合です。いま選んでいる台の確率から計算しています。演出が重なると、さらに熱くなります。RUSH直行以外の予告は、直行のときには出ません。このほか、突入チャンスで「突入ならず」のあとに復活することがあります（突入に当選した回の35%。復活したらRUSH確定）。RUSH中の演出は、先バレ・リーチ・7テンパイです。</p>
     </details>
 
     <details>

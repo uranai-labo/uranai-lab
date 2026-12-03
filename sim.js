@@ -15,7 +15,13 @@
   var LIMITS = { p: [2, 999], entry: [1, 100], rp: [1.5, 999], rn: [1, 999], first: [0, 9999], rush: [0, 9999], lp: [0, 100], lq: [0, 90], dr: [0, 100], dp: [0, 9999], rate: [8, 40] };
 
   /* 演出の割合（見た目だけ）。先バレは「鳴った回転の当り期待度」が SAKI_TRUST になるように、はずれで鳴る割合を逆算する */
-  var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5;
+  var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5, SAKI_TRUST_RUSH = 0.65;
+  // RUSH中のリーチ。a=当りのときに出る割合、t=期待度（はずれで出る割合は逆算する）
+  var RUSH_REACH = [
+    { id: "n", name: "ノーマルリーチ", a: 0.50, t: 0.20 },
+    { id: "sp", name: "SPリーチ（赤）", a: 0.35, t: 0.40 },
+    { id: "geki", name: "激アツリーチ（虹）", a: 0.15, t: 0.95 },
+  ];
   // 「ぷちゅん」はRUSH直行（直行の出玉が確定）のときだけ。ほかの場面では使わない
   var SEVEN_ON_HIT = 0.25, SEVEN_TRUST = 0.95;   // 大当り（直行以外）のうち7図柄の割合と、7テンパイの期待度
   var REVIVE_RATE = 0.35;    // RUSH突入のうち、一度はずれに見せてから復活する割合
@@ -58,7 +64,20 @@
     if (sevenAll > 0) rows.push({ name: "7テンパイ（左右が7）", trust: sevenHit / sevenAll, every: 1 / sevenAll });
     if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
     rows.sort(function (a, b) { return b.trust - a.trust || b.every - a.every; });
-    $("trust-body").innerHTML = rows.map(function (r) {
+    $("trust-body").innerHTML = trustHtml(rows);
+    $("trust-rush-body").innerHTML = trustHtml(rushRows());
+  }
+  function rushRows() {
+    var p = 1 / spec.rp, miss = 1 - p, rm = rushMiss(p);
+    var rows = RUSH_REACH.map(function (it, i) { var hit = p * it.a, all = hit + miss * rm[i]; return { name: it.name, trust: hit / all, every: 1 / all }; });
+    var sm = Math.min(1, SAKI_ON_HIT * p * (1 - SAKI_TRUST_RUSH) / (SAKI_TRUST_RUSH * miss)), sa = p * SAKI_ON_HIT + miss * sm;
+    rows.push({ name: "先バレ", trust: p * SAKI_ON_HIT / sa, every: 1 / sa });
+    var hit7 = p * SEVEN_ON_HIT, all7 = hit7 + miss * sevenOnMissReach(p, true) * reachMissRate(p, true);
+    rows.push({ name: "7テンパイ（左右が7）", trust: hit7 / all7, every: 1 / all7 });
+    return rows.sort(function (a, b) { return b.trust - a.trust; });
+  }
+  function trustHtml(rows) {
+    return rows.map(function (r) {
       var v = r.trust * 100, s = v >= 99.95 ? "100%" : v >= 10 ? v.toFixed(0) + "%" : v.toFixed(1) + "%";
       var stars = r.trust >= 0.999 ? "確定" : r.trust >= 0.75 ? "★★★★★" : r.trust >= 0.45 ? "★★★★" : r.trust >= 0.2 ? "★★★" : r.trust >= 0.07 ? "★★" : "★";
       return "<tr><td>" + r.name + "</td><td class=\"n\"><b>" + s + "</b><small>" + stars + "</small></td><td class=\"n\">約" + fmt(r.every) + "回転に1回</td></tr>";
@@ -130,7 +149,17 @@
   /* ---------------- 1回転の演出 ---------------- */
   function pickDigit(list) { return list[Math.floor(rnd() * list.length)]; }
   // 7テンパイ（左右が7）は大当り濃厚：はずれのリーチで7テンパイになる割合を、期待度が SEVEN_TRUST になるように逆算する
-  function reachMissRate(prob, inRush) { return inRush ? 0.08 : Y.rates(prob, spec.dr / 100).reachMiss; }
+  function rushMiss(prob) {
+    var b = RUSH_REACH.map(function (it) { return it.a * prob * (1 - it.t) / (it.t * (1 - prob)); });
+    var sum = b.reduce(function (x, y) { return x + y; }, 0);
+    return sum > 1 ? b.map(function (v) { return v / sum; }) : b;
+  }
+  function reachMissRate(prob, inRush) { return inRush ? rushMiss(prob).reduce(function (x, y) { return x + y; }, 0) : Y.rates(prob, spec.dr / 100).reachMiss; }
+  function chooseRushReach(isHit, prob) {
+    var w = isHit ? RUSH_REACH.map(function (it) { return it.a; }) : rushMiss(prob), r = rnd(), acc = 0;
+    for (var i = 0; i < RUSH_REACH.length; i++) { acc += w[i]; if (r < acc) return RUSH_REACH[i].id; }
+    return null;
+  }
   function sevenOnMissReach(prob, inRush) {
     var pr = reachMissRate(prob, inRush), hit = prob * (inRush ? 1 : 1 - spec.dr / 100);
     if (!(pr > 0)) return 0;
@@ -141,11 +170,7 @@
   function plan(isHit, direct, prob, inRush) {
     var o = { hit: isHit, direct: direct, rush: inRush, reach: null, puchun: false, cue: false, yokoku: null };
     if (!inRush && !direct) { o.yokoku = Y.plan(isHit, prob, spec.dr / 100, rnd); o.reach = o.yokoku.reach; } // 通常時の予告（sim-yokoku.js）
-    else if (inRush) { // RUSH中はテンポ重視で、短いリーチを多めにする
-      var r = rnd();
-      if (isHit) o.reach = r < 0.7 ? "n" : r < 0.92 ? "sp" : "geki";
-      else if (r < 0.08) { var q = rnd(); o.reach = q < 0.85 ? "n" : q < 0.999 ? "sp" : "geki"; }
-    }
+    else if (inRush) o.reach = chooseRushReach(isHit, prob);
     if (isHit) {
       o.puchun = direct;
       var n = direct || rnd() < SEVEN_ON_HIT ? 7 : pickDigit(inRush ? [1, 2, 3, 4, 5, 6, 8, 9] : [1, 3, 5, 9]);
@@ -159,7 +184,8 @@
       if (l === rr) rr = (rr % 9) + 1;
       o.d = [l, c, rr];
     }
-    var onMiss = Math.min(1, SAKI_ON_HIT * prob * (1 - SAKI_TRUST) / (SAKI_TRUST * (1 - prob)));
+    var trust = inRush ? SAKI_TRUST_RUSH : SAKI_TRUST;
+    var onMiss = Math.min(1, SAKI_ON_HIT * prob * (1 - trust) / (trust * (1 - prob)));
     o.cue = sakiOn && rnd() < (isHit ? SAKI_ON_HIT : onMiss);
     return o;
   }
