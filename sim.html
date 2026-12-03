@@ -99,7 +99,11 @@
   body.sim-page .sim-card{ margin-top:0; padding:10px 12px 16px; }
   body.sim-page .sim-card .sp-bread{ display:none; }
   body.sim-page .sim-card h1{ font-size:1rem; line-height:1.4; }
-  .presets{ flex-wrap:nowrap; overflow-x:auto; margin:6px 0 8px; }
+  .presets{ flex-wrap:nowrap; overflow-x:auto; margin:6px 0 8px; align-items:center; }
+  .presets-label{ flex:none; font-size:.68rem; font-weight:800; color:var(--text-muted); }
+  #real-spec .trust{ min-width:300px; font-size:.74rem; }
+  #real-spec .trust th, #real-spec .trust td{ padding-left:4px; padding-right:4px; }
+  #real-spec .trust td.to{ white-space:nowrap; }
   .presets button{ white-space:nowrap; padding:5px 10px; }
   .reels span{ font-size:2.5rem; line-height:1.4; }
   .handle{ width:112px; height:112px; font-size:1.15rem; }
@@ -203,11 +207,19 @@
   <article class="card sp-card sim-card">
     <nav class="sp-bread" aria-label="パンくずリスト"><a href="./">ホーム</a> › 1タップ台</nav>
     <h1 class="cat-title">1タップ台｜何回転で当たる？ RUSHは何連？</h1>
-    <p class="spec-line" style="margin:0">お金を使わずに、確率どおりの抽選を体験する<b>架空の台</b>です。</p>
+    <p class="spec-line" style="margin:0">お金を使わずに、確率どおりの抽選を体験できます。<b>架空の台</b>と、<b>実機の数値を使う非公式の再現</b>があります。</p>
     <div class="presets" role="group" aria-label="台を選ぶ">
       <button type="button" data-preset="middle" aria-pressed="true">ミドル 319</button>
       <button type="button" data-preset="light" aria-pressed="false">ライトミドル 199</button>
       <button type="button" data-preset="ama" aria-pressed="false">甘デジ 99</button>
+    </div>
+    <div class="presets" role="group" aria-label="実機の数値を使う台（非公式の再現）">
+      <span class="presets-label">実機の数値</span>
+      <button type="button" data-preset="oni2" aria-pressed="false">鬼がかり2</button>
+      <button type="button" data-preset="yozora" aria-pressed="false">SAO夜空</button>
+      <button type="button" data-preset="ghoul" aria-pressed="false">喰種399</button>
+      <button type="button" data-preset="ghoul999" aria-pressed="false">喰種999</button>
+      <button type="button" data-preset="youkai" aria-pressed="false">妖怪ウォッチ</button>
     </div>
 
     <div class="machine" id="machine" data-mode="normal">
@@ -266,7 +278,13 @@
       <p class="calc-foot">期待度は、その演出が出た回転が大当りになる割合です。いま選んでいる台の確率から計算しています。演出が重なると、さらに熱くなります。RUSH直行以外の予告は、直行のときには出ません。このほか、突入チャンスで「突入ならず」のあとに復活することがあります（突入に当選した回の35%。復活したらRUSH確定）。RUSH中の演出は、先バレ・リーチ・7テンパイです。</p>
     </details>
 
-    <details>
+    <details id="real-box" hidden>
+      <summary>この台のスペックと振り分け</summary>
+      <div id="real-spec" style="overflow-x:auto"></div>
+      <p class="calc-foot">確率と振り分けは、<a href="https://1geki.jp/pachinko/" target="_blank" rel="noopener">一撃</a>と<a href="https://p-town.dmm.com/" target="_blank" rel="noopener">DMMぱちタウン</a>の掲載値（2026年12月3日確認）を使っています。出玉は実獲得の目安です。残り保留、時短中の細かな挙動、昇格の演出などは省いています。演出・画像・音は実機のものではありません。メーカーや版権元とは関係のない非公式の再現です。</p>
+    </details>
+
+    <details id="custom-box">
       <summary>台のスペックを自分で決める</summary>
       <div class="form">
         <label>初当り確率 1/<input id="f-p" type="number" inputmode="decimal" min="2" max="999"></label>
@@ -290,7 +308,7 @@
       <p>継続率は 1−(1−RUSH中の確率)<sup>RUSHの回数</sup> です。ボーダーは、初当り1回あたりの平均出玉から計算した等価の目安です。上乗せは、突入した時点で1回分が確定し、その後は表示の割合でループします。電サポ中の玉の増減は含みません。差玉は、入力した回転率で通常時の玉を使ったとして計算します。</p>
     </details>
 
-    <p class="calc-foot">※実在の機種の再現ではありません。出玉や勝ちを保証するものではなく、遊技を勧めるものでもありません。20歳未満の方は遊技できません。のめり込みが心配な方や、ご家族の方は、<a href="https://rsn-sakura.jp/" target="_blank" rel="noopener">リカバリーサポート・ネットワーク</a>（電話 050-3541-6420）に相談できます。</p>
+    <p class="calc-foot">※遊べる台は、架空の台か、実機の数値を使った非公式の再現です。実機そのものではありません。出玉や勝ちを保証するものではなく、遊技を勧めるものでもありません。20歳未満の方は遊技できません。のめり込みが心配な方や、ご家族の方は、<a href="https://rsn-sakura.jp/" target="_blank" rel="noopener">リカバリーサポート・ネットワーク</a>（電話 050-3541-6420）に相談できます。</p>
     <p class="sp-cta"><a class="btn-secondary sp-btn" href="./#calc">実在の機種のボーダーを調べる</a></p>
     <p class="sp-cta"><a class="btn-secondary sp-btn" href="./">今日の一台を占う</a></p>
   </article>
@@ -302,6 +320,7 @@
 <div id="puchun" aria-hidden="true"></div>
 <script src="sim-fx.js"></script>
 <script src="sim-yokoku.js"></script>
+<script src="sim-real.js"></script>
 <script src="sim.js"></script>
 </body>
 </html>

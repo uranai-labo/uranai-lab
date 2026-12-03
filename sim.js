@@ -1,6 +1,6 @@
 /* 1タップ台（架空のパチンコ台のシミュレーター）。1タップ＝1回転。
    抽選はすべて毎回独立の乱数で先に決め、演出（リーチ・先バレ・ぷちゅん・復活など）はその結果を見てから選ぶ。
-   演出は当たりやすさを変えない。実在の機種の再現ではない。 */
+   演出は当たりやすさを変えない。架空の台と、実機の数値を使う台（非公式の再現・sim-real.js）がある。 */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -26,7 +26,7 @@
   var SEVEN_ON_HIT = 0.25, SEVEN_TRUST = 0.95;   // 大当り（直行以外）のうち7図柄の割合と、7テンパイの期待度
   var REVIVE_RATE = 0.35;    // RUSH突入のうち、一度はずれに見せてから復活する割合
 
-  var FX = window.SIMFX, Y = window.SIMY;
+  var FX = window.SIMFX, Y = window.SIMY, R = window.SIMREAL;
   var spec = copy(PRESETS.middle), specKey = "middle", rate = 17;
   var st, started = false, sakiOn = true;
   var gen = 0, busy = false, holding = false, queued = false, skip = false, inReach = false, holdTimer = null;
@@ -50,7 +50,18 @@
     var c = contRate(), rushPay = (c / (1 - c)) * payPerRushHit(), d = spec.dr / 100;
     return (1 - d) * (spec.first + (spec.entry / 100) * rushPay) + d * (spec.dp + rushPay);
   }
-  function borderSpins() { return BALLS_PER_1000 / (expectedPayPerHit() / spec.p); }
+  function borderSpins() { return spec.real ? spec.sol.border : BALLS_PER_1000 / (expectedPayPerHit() / spec.p); }
+  function totalDen() { return spec.pt || spec.p; }       // 初当り全体の確率の分母（チャージを含む）
+  function curState() { return spec.real && st.state ? spec.real.states[st.state] : null; }
+  // 実機の数値を使う台。p＝図柄揃いの分母（演出の期待度の基準）、pt＝初当り全体、rp＝主な右打ち状態
+  function realPreset(key) {
+    var m = R.machines[key], prem = m.first.filter(function (x) { return x.premium; });
+    var total = m.first.reduce(function (a, x) { return a + x.w; }, 0);
+    var main = m.states[m.main], rp = main.battle ? main.den * (1 - 1 / main.battle.den) : main.den;
+    return { name: m.name, real: m, sol: R.solve(m), p: m.zden, pt: m.den, rp: rp, rn: main.spins || 0,
+      dr: R.premiumShare(m) * 100, dp: prem.length ? prem[0].balls : 0, entry: 0, first: 0, rush: 0, lp: 0, lq: 0,
+      premiumRate: prem.reduce(function (a, x) { return a + x.w; }, 0) / total / m.den };
+  }
 
   /* ---------------- 状態と表示 ---------------- */
   function newSession() { st = { mode: "normal", since: 0, total: 0, hits: 0, bestChain: 0, balls: 0, used: 0, cycle: null, remain: 0 }; }
@@ -62,7 +73,8 @@
     rows.push({ name: "先バレ（ぽきゅーん音＋台の枠の色が変わる）", trust: p * SAKI_ON_HIT / sakiAll, every: 1 / sakiAll });
     var sevenHit = p * (1 - d) * SEVEN_ON_HIT, sevenAll = sevenHit + (1 - p) * sevenOnMissReach(p, false) * reachMissRate(p, false);
     if (sevenAll > 0) rows.push({ name: "7テンパイ（左右が7）", trust: sevenHit / sevenAll, every: 1 / sevenAll });
-    if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
+    if (spec.real) { if (spec.premiumRate > 0) rows.push({ name: "ぷちゅん（プレミアム大当り・RUSH直行）", trust: 1, every: 1 / spec.premiumRate }); }
+    else if (d > 0) rows.push({ name: "ぷちゅん（RUSH直行 " + fmt(spec.dp) + "玉）", trust: 1, every: 1 / (p * d) });
     rows.sort(function (a, b) { return b.trust - a.trust || b.every - a.every; });
     $("trust-body").innerHTML = trustHtml(rows);
     $("trust-rush-body").innerHTML = trustHtml(rushRows());
@@ -85,14 +97,25 @@
   }
   function renderSpec() {
     renderTrust();
+    $("real-box").hidden = !spec.real; $("custom-box").hidden = !!spec.real;
+    if (spec.real) return renderRealSpec();
     var c = contRate(), b = borderSpins();
     $("spec-line").innerHTML = "初当り <b>1/" + spec.p + "</b>　RUSH突入 <b>" + spec.entry + "%</b>　RUSH中 <b>1/" + spec.rp + "</b>×<b>" + spec.rn + "回</b>（継続率 <b>" + (c * 100).toFixed(1) + "%</b>）　RUSH中の当りの <b>" + spec.lp + "%</b> で上乗せ <b>+" + fmt(spec.rush) + "玉</b>、さらに <b>" + spec.lq + "%</b> でループ　初当りの <b>" + spec.dr + "%</b> はRUSH直行 <b>" + fmt(spec.dp) + "玉</b>";
     $("border-line").innerHTML = "この台のボーダー（等価の目安）は <b>" + (isFinite(b) ? b.toFixed(1) : "—") + "回転</b>／1,000円。いまの回転率 " + rate + "回転は、期待値 <b>" +
       (rate >= b ? "プラス" : "マイナス") + "</b>です。";
   }
+  function renderRealSpec() {
+    var m = spec.real, sol = spec.sol, b = sol.border;
+    var states = Object.keys(m.states).map(function (k) { var S = m.states[k]; return S.name + " <b>1/" + S.den + "</b>（" + S.note + "）"; }).join("　");
+    $("spec-line").innerHTML = "<b>" + m.full + "</b>（非公式の再現）　初当り <b>1/" + m.den + "</b>" + (m.zden !== m.den ? "（図柄揃い 1/" + m.zden + "・ほかはチャージ）" : "") + "　" + states;
+    $("border-line").innerHTML = "ボーダー（等価の目安）は <b>" + b.toFixed(1) + "回転</b>／1,000円（DMMぱちタウンの掲載は <b>" + m.dmmBorder.toFixed(1) + "回転</b>、初当り1回の期待出玉 " + fmt(m.dmmPay) + "玉）。いまの回転率 " + rate + "回転は、期待値 <b>" + (rate >= b ? "プラス" : "マイナス") + "</b>です。" +
+      (sol.loss > 0.05 ? "<br><small>右打ち中の玉の減り（1回転あたり約" + sol.loss.toFixed(1) + "玉）は、掲載の期待出玉に合うように入れています。</small>" : "");
+    $("real-spec").innerHTML = R.describe(m);
+  }
   function renderLamp() {
-    $("l-since").textContent = fmt(st.mode === "rush" ? st.remain : st.mode === "loop" ? st.cycle.loopHits : st.since);
-    $("l-since-label").textContent = st.mode === "rush" ? "RUSH残り" : st.mode === "loop" ? "上乗せ回数" : "現在の回転";
+    var cs = curState(), inf = st.mode === "rush" && cs && !cs.spins;
+    $("l-since").textContent = inf ? "∞" : fmt(st.mode === "rush" ? st.remain : st.mode === "loop" ? st.cycle.loopHits : st.since);
+    $("l-since-label").textContent = inf ? "転落まで" : st.mode === "rush" ? (cs && !cs.isRush ? "時短残り" : "RUSH残り") : st.mode === "loop" ? "上乗せ回数" : "現在の回転";
     $("l-total").textContent = fmt(st.total);
     $("l-hits").textContent = fmt(st.hits);
     $("l-best").textContent = fmt(st.bestChain);
@@ -112,7 +135,9 @@
     $("hold-note").hidden = $("btn-spin").hidden;
     $("btn-spin").firstElementChild.textContent = mode === "rush" ? "RUSH" : "1回転";
     $("mode-name").textContent = mode === "rush" ? "RUSH中" : mode === "loop" ? "上乗せループ" : mode === "judge" ? "突入チャンス" : mode === "result" ? "終了" : "通常時";
-    FX.bgm(mode === "rush" ? "rush" : mode === "loop" ? "loop" : null);
+    var cs = curState();
+    if (mode === "rush" && cs) { $("mode-name").textContent = cs.name; $("btn-spin").firstElementChild.textContent = cs.isRush ? "RUSH" : "時短"; }
+    FX.bgm(mode === "rush" && !(cs && !cs.isRush) ? "rush" : mode === "loop" ? "loop" : null);
     renderLamp();
   }
   function msg(t) { $("msg").textContent = t; }
@@ -256,7 +281,7 @@
     if (busy) { if (!inReach) { skip = true; queued = true; } return; } // 回転中のタップは、早送りして次へ
     if (!started) { started = true; track("sim_start", { spec: specKey }); }
     busy = true; skip = false; queued = false; inReach = false;
-    (st.mode === "normal" ? normalSpin() : rushSpin()).then(afterSpin);
+    (st.mode === "normal" ? (spec.real ? realNormalSpin() : normalSpin()) : (spec.real ? realRushSpin() : rushSpin())).then(afterSpin);
   }
   function afterSpin() {
     busy = false; inReach = false; skip = false;
@@ -294,7 +319,108 @@
     }
   }
   function chainNow() { return 1 + st.cycle.rushHits + st.cycle.loopHits; }
-  function addLoop() { st.cycle.loopHits++; st.cycle.pay += spec.rush; st.balls += spec.rush; }
+  function loopAdd() { return st.loop ? st.loop.add : spec.rush; }
+  function addLoop() { var v = loopAdd(); st.cycle.loopHits++; st.cycle.pay += v; st.balls += v; }
+
+  /* ---------------- 実機の数値を使う台 ---------------- */
+  function outcomeBalls(oc) { return oc.balls + (oc.drive ? R.driveValue(rnd) : 0); }
+  async function realNormalSpin() {
+    var m = spec.real;
+    st.since++; st.total++; st.used += BALLS_PER_1000 / rate;
+    var hit = rnd() < 1 / m.den, oc = hit ? R.pick(m.first, rnd()) : null;
+    var premium = hit && !!oc.premium, charge = hit && !!oc.charge && !premium;
+    var o = plan(hit && !charge, premium, 1 / m.zden, false);
+    if (charge) { o.reach = null; o.d = [3, "C", 4]; if (o.yokoku) { delete o.yokoku.cutin; delete o.yokoku.drop; delete o.yokoku.mure; delete o.yokoku.ware; } }
+    if (hit) stopAuto();
+    renderLamp(); msg("");
+    await playSpin(o);
+    if (!hit) { msg(o.reach && o.d[0] === o.d[2] ? "はずれ… 惜しい" : "はずれ"); renderLamp(); return; }
+    stopAuto(); st.hits++; screenTone("");
+    var bal = outcomeBalls(oc);
+    st.balls += bal;
+    st.cycle = { first: st.since, rush: false, direct: premium, rushHits: 0, loopHits: 0, pay: bal, label: oc.label };
+    st.pending = oc.to || null;
+    track("sim_hit", { spins: st.since, spec: specKey });
+    if (premium) {
+      showReels([7, 7, 7], "gold");
+      FX.sound.kyuin(); FX.sound.premium(); FX.flash("rainbow"); FX.shake(); FX.confetti(90); FX.banner(oc.label.length > 8 ? "プレミアム" : oc.label, "rainbow"); FX.gain("+" + fmt(bal)); FX.vibrate([120, 60, 120, 60, 400]);
+      track("sim_direct", { spec: specKey });
+      msg("プレミアム！ " + oc.label + " +" + fmt(bal) + "玉"); await wait(1500);
+      await enterState(oc.to, oc.label + "！");
+    } else if (charge && !st.pending) {
+      FX.sound.hit(); FX.flash(); FX.banner("チャージ"); FX.gain("+" + fmt(bal));
+      msg(oc.label + " +" + fmt(bal) + "玉（" + fmt(st.since) + "回転目）"); setMode("result");
+      await wait(1300); finishCycle();
+    } else {
+      setMode("judge"); $("reels").className = "reels hit";
+      msg("大当り！ " + fmt(st.since) + "回転目。" + oc.label + " +" + fmt(bal) + "玉。突入チャンスのボタンを押してください");
+      FX.sound.kyuin(); FX.sound.hit(); FX.flash(); FX.shake(); FX.confetti(36); FX.banner("大当り"); FX.gain("+" + fmt(bal)); FX.vibrate([80, 40, 160]);
+      await wait(900);
+    }
+  }
+  async function enterState(id, head) {
+    var S = spec.real.states[id];
+    st.state = id; st.remain = S.spins || 0; if (S.isRush) st.cycle.rush = true;
+    setMode("rush"); screenTone("");
+    var cond = S.spins ? "1/" + S.den + "を" + S.spins + "回転以内に引けば継続" : "1/" + S.den + "で大当り。最終決戦に負けると転落";
+    if (S.isRush) { showReels([7, 7, 7], "rushin"); FX.sound.rushIn(); FX.flash("pink"); FX.shake(); FX.confetti(50); FX.banner("RUSH突入", "pink"); FX.vibrate([60, 40, 60, 40, 220]); }
+    else { showReels([1, 2, 3], ""); FX.sound.end(); FX.banner("時短"); }
+    msg((head ? head + " " : "") + S.name + "！ " + cond);
+    await wait(1100);
+  }
+  async function finalBattle(win) {   // 最終決戦（転落か継続かの1回勝負）
+    inReach = true; screenTone("sp"); FX.bgm(null); FX.banner("最終決戦", "pink"); FX.sound.spReach(); msg("最終決戦！！ 勝てば継続、負ければ転落");
+    startReels(); await wait(1500); FX.sound.drum(); await wait(1100);
+    if (win) { var n = 1 + Math.floor(rnd() * 9); showReels([n, n, n], "hit"); screenTone("geki"); FX.banner("勝利", "rainbow"); }
+    else { showReels([3, 4, 1], ""); screenTone("dead"); FX.sound.fail(); msg("敗北…"); await wait(900); }
+    await wait(500);
+  }
+  async function realRushSpin() {
+    var m = spec.real, S = m.states[st.state], h = 1 / S.den;
+    st.total++; st.cycle.right = (st.cycle.right || 0) + 1; st.balls -= spec.sol.loss;
+    if (S.spins) st.remain--;
+    var r = rnd(), hit = r < h, battle = null, pw = 0;
+    if (S.battle) {
+      pw = S.battle.win / S.battle.den;
+      if (!hit && r < h + pw) battle = "win"; else if (!hit && r < h + 1 / S.battle.den) battle = "lose";
+    }
+    var isHit = hit || battle === "win";
+    if (isHit || battle) stopAuto();
+    renderLamp();
+    // 演出の期待度は「最終決戦にならない回転」の中で当たる確率を基準にする
+    if (battle) await finalBattle(battle === "win"); else await playSpin(plan(isHit, false, h / (1 - (S.battle ? 1 / S.battle.den : 0)), true));
+    screenTone("");
+    if (isHit) {
+      var oc = battle === "win" ? { balls: S.battle.balls, label: "最終決戦 勝利" } : R.pick(S.hits, rnd());
+      var next = oc.to === undefined ? st.state : oc.to, dv = oc.drive ? R.driveValue(rnd) : 0, bal = oc.balls + dv;
+      stopAuto(); st.hits++; st.cycle.rushHits++; st.cycle.pay += bal; st.balls += bal;
+      if (next === st.state) st.remain = S.spins || 0;
+      $("reels").className = "reels hit"; renderLamp(); FX.bgm("rush");
+      FX.sound.kyuin(); FX.sound.rushHit(); FX.flash("pink"); FX.shake(); FX.confetti(18); FX.vibrate(70);
+      msg(chainNow() + "連！ " + oc.label + (bal ? " +" + fmt(oc.balls) + "玉" : "（出玉なし・回転数リセット）"));
+      if (oc.balls) FX.gain("+" + fmt(oc.balls));
+      if (dv) {
+        await wait(800); startReels(); FX.sound.drum(); await wait(1100);
+        showReels([7, 7, 7], "gold"); FX.sound.kyuin(); FX.sound.loopIn(); FX.flash("rainbow"); FX.shake(); FX.confetti(60); FX.banner("SWORD DRIVE", "rainbow"); FX.gain("+" + fmt(dv));
+        msg(chainNow() + "連！ SWORD DRIVE +" + fmt(dv) + "玉（合計 " + fmt(st.cycle.pay) + "玉）");
+        await wait(900);
+      }
+      if (oc.loop) {
+        await wait(700); st.loop = { add: oc.loop.add, q: oc.loop.q, back: next }; setMode("loop");
+        msg(oc.label + "：" + Math.round(oc.loop.q * 100) + "%で +" + fmt(oc.loop.add) + "玉の上乗せ。ボタンで挑戦");
+        await wait(500);
+      } else if (next !== st.state) {
+        await wait(900); if (next) await enterState(next, ""); else await endCycle();
+      } else await wait(650);
+    } else if (battle === "lose") {
+      await enterState(S.battle.fallTo, "転落…");
+    } else if (S.spins && st.remain <= 0) {
+      stopAuto(); if (S.end) await enterState(S.end, "終了。"); else await endCycle();
+    } else {
+      renderLamp(); msg(S.spins ? "残り" + st.remain + "回転" : "継続中（転落するまで）");
+    }
+  }
+  async function endCycle() { stopAuto(); msg("RUSH終了"); st.state = null; setMode("result"); FX.sound.end(); await wait(900); finishCycle(); }
   async function rushSpin() {
     st.remain--; st.total++;
     var isHit = rnd() < 1 / spec.rp;
@@ -334,7 +460,8 @@
     (st.mode === "loop" ? loopTry() : entryTry()).then(function () { busy = false; inReach = false; });
   }
   async function entryTry() {
-    var ok = rnd() < spec.entry / 100, revive = ok && rnd() < REVIVE_RATE;
+    var pend = spec.real && st.pending ? spec.real.states[st.pending] : null;
+    var ok = spec.real ? !!(pend && pend.isRush) : rnd() < spec.entry / 100, revive = ok && rnd() < REVIVE_RATE;
     track("sim_judge", { rush: ok ? 1 : 0, spec: specKey });
     msg("運命の抽選…"); startReels(); FX.sound.drum();
     await wait(650); stopReel(0, ok && !revive ? 7 : 3); FX.sound.stop();
@@ -342,6 +469,7 @@
     await wait(900); stopReel(1, ok && !revive ? 7 : 4); FX.sound.stop();
     if (ok && !revive) { FX.sound.kyuin(); await enterRush("RUSH突入！"); return; }
     screenTone("dead"); msg("突入ならず…"); FX.sound.fail();
+    if (!ok && pend) { await wait(1100); await enterState(st.pending, "突入ならず。"); return; }   // 時短へ
     if (!ok) { setMode("result"); await wait(1100); screenTone(""); finishCycle(); return; }
     await wait(1900);                       // はずれに見せてから…
     screenTone("dead"); startReels(); FX.shake(); FX.sound.drum(); FX.vibrate([40, 80, 40, 80, 40]);  // 暗いままリールが再始動して…
@@ -353,6 +481,7 @@
     await enterRush("復活してRUSH突入！");
   }
   async function enterRush(head) {
+    if (spec.real) return enterState(st.pending, head);
     st.cycle.rush = true; st.remain = spec.rn;
     setMode("rush"); showReels([7, 7, 7], "rushin");
     FX.sound.rushIn(); FX.flash("pink"); FX.shake(); FX.confetti(50); FX.banner("RUSH突入", "pink"); FX.vibrate([60, 40, 60, 40, 220]);
@@ -360,19 +489,20 @@
     await wait(900);
   }
   async function loopTry() {
-    var ok = rnd() < spec.lq / 100;
+    var q = st.loop ? st.loop.q : spec.lq / 100, ok = rnd() < q;
     msg("ループ抽選…"); startReels(); FX.sound.drum();
     await wait(380); stopReel(0, 3); FX.sound.stop();   // 7テンパイは大当り濃厚なので、半々の抽選には使わない
     await wait(380); stopReel(2, 3); FX.sound.stop();
     await wait(700); stopReel(1, ok ? 3 : 2); FX.sound.stop();
     if (ok) {
       addLoop(); setMode("loop"); $("reels").className = "reels gold";
-      FX.sound.kyuin(); FX.sound.loopHit(st.cycle.loopHits); FX.flash("rainbow"); FX.shake(); FX.confetti(40); FX.banner("ループ継続", "rainbow"); FX.gain("+" + fmt(spec.rush)); FX.vibrate([50, 30, 120]);
-      msg(chainNow() + "連！ ループ継続 +" + fmt(spec.rush) + "玉（今回の合計 " + fmt(st.cycle.pay) + "玉）");
+      FX.sound.kyuin(); FX.sound.loopHit(st.cycle.loopHits); FX.flash("rainbow"); FX.shake(); FX.confetti(40); FX.banner("ループ継続", "rainbow"); FX.gain("+" + fmt(loopAdd())); FX.vibrate([50, 30, 120]);
+      msg(chainNow() + "連！ ループ継続 +" + fmt(loopAdd()) + "玉（今回の合計 " + fmt(st.cycle.pay) + "玉）");
       await wait(600);
     } else {
       await wait(450);
-      st.remain = spec.rn; setMode("rush"); showReels([7, 7, 7], "rushin"); FX.sound.end();
+      if (st.loop) { st.state = st.loop.back; st.remain = spec.real.states[st.state].spins || 0; st.loop = null; } else st.remain = spec.rn;
+      setMode("rush"); showReels([7, 7, 7], "rushin"); FX.sound.end();
       msg("ループ終了。RUSHに戻ります（今回の合計 " + fmt(st.cycle.pay) + "玉）");
       await wait(600);
     }
@@ -382,7 +512,7 @@
   var result = null;
   function titleFor(cy) {
     var chain = 1 + cy.rushHits + cy.loopHits;
-    var head = cy.direct ? "直行の" : cy.first <= 10 ? "神速の" : cy.first >= spec.p * 3 ? "ハマりを越えた" : "";
+    var head = cy.direct ? "直行の" : cy.first <= 10 ? "神速の" : cy.first >= totalDen() * 3 ? "ハマりを越えた" : "";
     var body;
     if (!cy.rush) body = "単発職人";
     else if (cy.rushHits === 0) body = "駆け抜けの勇者";
@@ -396,10 +526,11 @@
   function finishCycle() {
     var cy = st.cycle, chain = 1 + cy.rushHits + cy.loopHits;
     if (chain > st.bestChain) st.bestChain = chain;
-    var faster = 1 - Math.pow(1 - 1 / spec.p, cy.first - 1);   // これより早く当たる確率
-    var cost = cy.first * (BALLS_PER_1000 / rate);
+    var faster = 1 - Math.pow(1 - 1 / totalDen(), cy.first - 1);   // これより早く当たる確率
+    st.state = null; st.loop = null; st.pending = null;
+    var cost = cy.first * (BALLS_PER_1000 / rate) + (spec.real ? (cy.right || 0) * spec.sol.loss : 0);
     result = { first: cy.first, rush: cy.rush, direct: cy.direct, chain: chain, rushHits: cy.rushHits, loopHits: cy.loopHits, pay: cy.pay, diff: cy.pay - cost,
-      title: titleFor(cy), faster: faster, reachK: cy.rushHits > 0 ? Math.pow(contRate(), cy.rushHits) : null };
+      title: titleFor(cy), faster: faster, reachK: !spec.real && cy.rushHits > 0 ? Math.pow(contRate(), cy.rushHits) : null };
     $("res-title").textContent = result.title;
     $("res-first").innerHTML = fmt(result.first) + "回転" + (result.direct ? "<small>RUSH直行</small>" : "");
     $("res-chain").textContent = result.rush ? result.chain + "連" + (result.loopHits ? "（うち上乗せ" + result.loopHits + "回）" : "") : "突入ならず";
@@ -407,7 +538,7 @@
     $("res-diff").innerHTML = signed(result.diff) + "玉<small>約" + signed(result.diff * YEN_PER_BALL) + "円</small>";
     $("res-diff").className = result.diff >= 0 ? "plus" : "minus";
     var luck = result.first === 1 ? "1回転目の初当りです。これより早く当てることはできません。" : "同じ台で100人が打つと、約" + pct(result.faster) + "人はあなたより早く初当りします。";
-    if (result.direct) luck += " RUSH直行は、初当りの" + spec.dr + "%でしか起きません。";
+    if (result.direct) luck += spec.real ? " プレミアム大当りは、約" + fmt(1 / spec.premiumRate) + "回転に1回です。" : " RUSH直行は、初当りの" + spec.dr + "%でしか起きません。";
     if (result.reachK !== null) luck += " RUSHで" + result.rushHits + "回以上当てられる人は、突入した人の" + pct(result.reachK) + "%です。";
     $("res-luck").textContent = luck;
     var tier = !result.rush ? "single" : result.direct ? "direct" : (result.chain >= 8 || result.loopHits >= 4) ? "big" : "rush";
@@ -434,7 +565,7 @@
   function pageUrl() { return "https://uranai-labo.github.io/uranai-lab/sim.html"; }
   function outcomeText() { return !result.rush ? "RUSH突入ならず" : (result.direct ? "RUSH直行！ " : "RUSH ") + result.chain + "連"; }
   function shareText() {
-    return "【1タップ台 1/" + spec.p + "】" + fmt(result.first) + "回転で初当り → " + outcomeText() + "・出玉" + fmt(result.pay) + "玉\n称号「" + result.title + "」\n#1タップ台";
+    return "【1タップ台 " + (spec.real ? spec.name + "（非公式の再現）" : "1/" + spec.p) + "】" + fmt(result.first) + "回転で初当り → " + outcomeText() + "・出玉" + fmt(result.pay) + "玉\n称号「" + result.title + "」\n#1タップ台";
   }
   function share() {
     if (!result) return;
@@ -449,7 +580,7 @@
     g.fillStyle = bg; g.fillRect(0, 0, 1200, 630);
     g.strokeStyle = edge; g.lineWidth = 10; g.strokeRect(24, 24, 1152, 582);
     g.textAlign = "center"; g.fillStyle = "#ffb703"; g.font = "bold 34px " + font;
-    g.fillText("1タップ台　1/" + spec.p + "・RUSH継続" + (contRate() * 100).toFixed(1) + "%（架空の台）", 600, 90);
+    g.fillText(spec.real ? "1タップ台　" + spec.name + "（非公式の再現）" : "1タップ台　1/" + spec.p + "・RUSH継続" + (contRate() * 100).toFixed(1) + "%（架空の台）", 600, 90, 1100);
     g.fillStyle = "#ffffff"; g.font = "bold 76px " + font; g.fillText("「" + result.title + "」", 600, 200);
     g.font = "bold 58px " + font; g.fillStyle = "#ff2d78";
     g.fillText(fmt(result.first) + "回転で初当り　" + outcomeText(), 600, 320, 1100);
@@ -470,7 +601,7 @@
 
   /* ---------------- 設定 ---------------- */
   var FIELDS = ["p", "entry", "rp", "rn", "first", "rush", "lp", "lq", "dr", "dp"];
-  function fillForm() { FIELDS.forEach(function (k) { $("f-" + k).value = spec[k]; }); $("f-rate").value = rate; }
+  function fillForm() { if (!spec.real) FIELDS.forEach(function (k) { $("f-" + k).value = spec[k]; }); $("f-rate").value = rate; }
   function clamp(k, v, fallback) { v = parseFloat(v); if (!isFinite(v)) return fallback; return Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v)); }
   function applyForm() {
     FIELDS.forEach(function (k) { var v = clamp(k, $("f-" + k).value, spec[k]); if (k === "rn" || k === "first" || k === "rush" || k === "dp") v = Math.round(v); spec[k] = v; });
@@ -480,9 +611,9 @@
     fillForm(); reset("設定を変えて、最初から打ち直します");
   }
   function usePreset(key) {
-    specKey = key; spec = copy(PRESETS[key]);
+    specKey = key; spec = R.machines[key] ? realPreset(key) : copy(PRESETS[key]);
     Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-preset") === key)); });
-    fillForm(); reset(spec.name + " の台に座りました");
+    fillForm(); reset(spec.name + " の台に座りました" + (spec.real ? "（非公式の再現）" : ""));
   }
 
   /* ---------------- 操作（タップ＝1回転、長押し＝連続） ---------------- */
