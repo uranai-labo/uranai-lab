@@ -15,7 +15,7 @@
   var LIMITS = { p: [2, 999], entry: [1, 100], rp: [1.5, 999], rn: [1, 999], first: [0, 9999], rush: [0, 9999], lp: [0, 100], lq: [0, 90], dr: [0, 100], dp: [0, 9999], rate: [8, 40] };
 
   /* 演出の割合（見た目だけ）。先バレは「鳴った回転の当り期待度」が SAKI_TRUST になるように、はずれで鳴る割合を逆算する */
-  var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5, SAKI_TRUST_RUSH = 0.65;
+  var SAKI_ON_HIT = 0.8, SAKI_TRUST = 0.5, SAKI_TRUST_RUSH = 0.95;   // RUSH中の先バレは大当り濃厚
   // RUSH中のリーチ。a=当りのときに出る割合、t=期待度（はずれで出る割合は逆算する）
   var RUSH_REACH = [
     { id: "n", name: "ノーマルリーチ", a: 0.50, t: 0.20 },
@@ -71,7 +71,7 @@
     var p = 1 / spec.rp, miss = 1 - p, rm = rushMiss(p);
     var rows = RUSH_REACH.map(function (it, i) { var hit = p * it.a, all = hit + miss * rm[i]; return { name: it.name, trust: hit / all, every: 1 / all }; });
     var sm = Math.min(1, SAKI_ON_HIT * p * (1 - SAKI_TRUST_RUSH) / (SAKI_TRUST_RUSH * miss)), sa = p * SAKI_ON_HIT + miss * sm;
-    rows.push({ name: "先バレ", trust: p * SAKI_ON_HIT / sa, every: 1 / sa });
+    rows.push({ name: "先バレ（大当り濃厚）", trust: p * SAKI_ON_HIT / sa, every: 1 / sa });
     var hit7 = p * SEVEN_ON_HIT, all7 = hit7 + miss * sevenOnMissReach(p, true) * reachMissRate(p, true);
     rows.push({ name: "7テンパイ（左右が7）", trust: hit7 / all7, every: 1 / all7 });
     return rows.sort(function (a, b) { return b.trust - a.trust; });
@@ -201,7 +201,7 @@
     screenTone("");
     if (o.cue) {
       skip = false; inReach = true;
-      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.shake(); FX.vibrate([90, 60, 220]); msg("ポキューーン！ 先バレ発生");
+      $("machine").classList.add("saki"); FX.sound.saki(); FX.banner("先バレ", "saki"); FX.shake(); FX.vibrate([90, 60, 220]); msg(o.rush ? "ポキューーン！ 先バレ発生！ 大当り濃厚！" : "ポキューーン！ 先バレ発生");
       await wait(950);
     }
     var y = o.yokoku || {}, tools = { wait: wait, rnd: rnd, startReels: startReels, stopReel: stopReel, msg: msg };
